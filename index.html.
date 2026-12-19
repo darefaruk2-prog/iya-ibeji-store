@@ -1,1 +1,183 @@
 
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Iya Ibeji Store | Management System</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f6f8;
+      color: #202b36;
+      min-height: 100vh;
+    }
+
+    header {
+      background: #123c32;
+      color: white;
+      padding: 24px 18px;
+    }
+
+    header h1 {
+      font-size: 24px;
+      margin-bottom: 7px;
+    }
+
+    header p {
+      color: #d5e8df;
+      font-size: 14px;
+    }
+
+    main {
+      max-width: 850px;
+      margin: 25px auto;
+      padding: 0 16px;
+    }
+
+    .welcome {
+      background: white;
+      padding: 22px;
+      border-radius: 12px;
+      margin-bottom: 20px;
+    }
+
+    .welcome h2 {
+      margin-bottom: 10px;
+      color: #123c32;
+    }
+
+    .welcome p {
+      line-height: 1.6;
+      color: #58636e;
+    }
+
+    .section-title {
+      margin: 24px 0 14px;
+      font-size: 19px;
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 13px;
+    }
+
+    .card {
+      background: white;
+      border-radius: 12px;
+      padding: 19px;
+      border: 1px solid #e5e9ed;
+    }
+
+    .card h3 {
+      color: #123c32;
+      font-size: 16px;
+      margin-bottom: 8px;
+    }
+
+    .card p {
+      font-size: 13px;
+      color: #65717c;
+      line-height: 1.5;
+    }
+
+    .status {
+      margin-top: 22px;
+      background: #e5f3ec;
+      color: #176344;
+      border-radius: 10px;
+      padding: 15px;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    footer {
+      text-align: center;
+      padding: 28px 15px;
+      color: #78838d;
+      font-size: 12px;
+    }
+
+    @media (max-width: 480px) {
+      .cards {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <h1>Iya Ibeji Store</h1>
+    <p>Shop Management System</p>
+  </header>
+
+  <main>
+    <section class="welcome">
+      <h2>Welcome to Iya Ibeji Store</h2>
+      <p>
+        Manage your shop's daily activities from one place.
+        Keep track of products, sales, purchases, expenses
+        and staff activity.
+      </p>
+    </section>
+
+    <h2 class="section-title">Management Sections</h2>
+
+    <section class="cards">
+      <div class="card">
+        <h3>📊 Dashboard</h3>
+        <p>View shop performance and important business information.</p>
+      </div>
+
+      <div class="card">
+        <h3>🥤 Products & Stock</h3>
+        <p>Manage drinks, bottle quantities and crates.</p>
+      </div>
+
+      <div class="card">
+        <h3>💰 Sales</h3>
+        <p>Record daily sales of bottles and crates.</p>
+      </div>
+
+      <div class="card">
+        <h3>📦 Purchases</h3>
+        <p>Record new stock purchased for the shop.</p>
+      </div>
+
+      <div class="card">
+        <h3>🧾 Expenses</h3>
+        <p>Keep records of shop expenses.</p>
+      </div>
+
+      <div class="card">
+        <h3>👥 Staff</h3>
+        <p>Manage staff accounts and responsibilities.</p>
+      </div>
+
+      <div class="card">
+        <h3>📈 Reports</h3>
+        <p>Review sales, expenses and business performance.</p>
+      </div>
+    </section>
+
+    <div class="status">
+      <strong>Project setup:</strong>
+      Website foundation created. Database connection,
+      login and management functions will be added next.
+    </div>
+  </main>
+
+  <footer>
+    © 2026 Iya Ibeji Store. All rights reserved.
+  </footer>
+</body>
+</html>
