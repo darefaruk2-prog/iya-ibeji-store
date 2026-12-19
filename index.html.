@@ -179,5 +179,22 @@
   <footer>
     © 2026 Iya Ibeji Store. All rights reserved.
   </footer>
+<script type="module">
+  import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
+
+  const SUPABASE_URL = "https://xwbveamshbiuxpcrndtt.supabase.co";
+
+  const SUPABASE_ANON_KEY = "sb_publishable_WG86NnfvHYIqeI8BlUw_TA_nvGTBgTR";
+
+  const supabase = createClient(
+    SUPABASE_URL,
+    SUPABASE_ANON_KEY
+  );
+
+  window.supabase = supabase;
+
+  console.log("Iya Ibeji Store Supabase connection initialized.");
+</script>
+
 </body>
 </html>
