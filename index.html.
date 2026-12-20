@@ -1,200 +1,226 @@
 
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Iya Ibeji Store | Management System</title>
-  <style>
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
-    body {
-      font-family: Arial, sans-serif;
-      background: #f4f6f8;
-      color: #202b36;
-      min-height: 100vh;
-    }
-
-    header {
-      background: #123c32;
-      color: white;
-      padding: 24px 18px;
-    }
-
-    header h1 {
-      font-size: 24px;
-      margin-bottom: 7px;
-    }
-
-    header p {
-      color: #d5e8df;
-      font-size: 14px;
-    }
-
-    main {
-      max-width: 850px;
-      margin: 25px auto;
-      padding: 0 16px;
-    }
-
-    .welcome {
-      background: white;
-      padding: 22px;
-      border-radius: 12px;
-      margin-bottom: 20px;
-    }
-
-    .welcome h2 {
-      margin-bottom: 10px;
-      color: #123c32;
-    }
-
-    .welcome p {
-      line-height: 1.6;
-      color: #58636e;
-    }
-
-    .section-title {
-      margin: 24px 0 14px;
-      font-size: 19px;
-    }
-
-    .cards {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 13px;
-    }
-
-    .card {
-      background: white;
-      border-radius: 12px;
-      padding: 19px;
-      border: 1px solid #e5e9ed;
-    }
-
-    .card h3 {
-      color: #123c32;
-      font-size: 16px;
-      margin-bottom: 8px;
-    }
-
-    .card p {
-      font-size: 13px;
-      color: #65717c;
-      line-height: 1.5;
-    }
-
-    .status {
-      margin-top: 22px;
-      background: #e5f3ec;
-      color: #176344;
-      border-radius: 10px;
-      padding: 15px;
-      font-size: 14px;
-      line-height: 1.5;
-    }
-
-    footer {
-      text-align: center;
-      padding: 28px 15px;
-      color: #78838d;
-      font-size: 12px;
-    }
-
-    @media (max-width: 480px) {
-      .cards {
-        grid-template-columns: 1fr;
-      }
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Iya Ibeji Store</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f4f6f8;color:#202b27}
+header{background:#123f32;color:white;padding:20px}
+header h2{margin:0;font-size:21px}
+header p{margin:6px 0 0;color:#d5e8df;font-size:13px}
+main{max-width:850px;margin:auto;padding:20px}
+.panel,.stat{background:white;border-radius:13px;padding:20px;margin-bottom:16px;box-shadow:0 2px 10px #00000009}
+h3{margin-top:0}
+input{width:100%;padding:14px;margin:8px 0 14px;border:1px solid #ccd5d0;border-radius:8px;font-size:16px}
+button{background:#176b4c;color:white;border:0;padding:14px 18px;border-radius:8px;font-size:15px;font-weight:bold;cursor:pointer}
+button:disabled{opacity:.5}
+#logout{background:#a83232}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.stat small{color:#68756f}
+.stat strong{display:block;font-size:23px;margin-top:10px}
+.muted{color:#68756f;font-size:13px}
+.hidden{display:none}
+#message{color:#a83232;font-size:14px;white-space:pre-wrap}
+@media(max-width:480px){main{padding:13px}.grid{gap:9px}.stat{padding:14px}.stat strong{font-size:19px}}
+</style>
 </head>
-
 <body>
-  <header>
-    <h1>Iya Ibeji Store</h1>
-    <p>Shop Management System</p>
-  </header>
+<header>
+<h2>Iya Ibeji Store</h2>
+<p>Store Management System</p>
+</header>
 
-  <main>
-    <section class="welcome">
-      <h2>Welcome to Iya Ibeji Store</h2>
-      <p>
-        Manage your shop's daily activities from one place.
-        Keep track of products, sales, purchases, expenses
-        and staff activity.
-      </p>
-    </section>
+<main>
+<section id="login" class="panel">
+<h3>Welcome Back</h3>
+<p class="muted">Sign in to manage your store.</p>
+<form id="loginForm">
+<label>Email address</label>
+<input id="email" type="email" placeholder="Enter your email" required>
+<label>Password</label>
+<input id="password" type="password" placeholder="Enter your password" required>
+<button id="loginButton" type="submit">Sign In</button>
+</form>
+<p id="message"></p>
+</section>
 
-    <h2 class="section-title">Management Sections</h2>
+<section id="dashboard" class="hidden">
+<div class="panel">
+<h3 id="welcome">Dashboard</h3>
+<p id="userRole" class="muted"></p>
+<button id="logout">Log Out</button>
+</div>
 
-    <section class="cards">
-      <div class="card">
-        <h3>📊 Dashboard</h3>
-        <p>View shop performance and important business information.</p>
-      </div>
+<h3>Store Overview</h3>
+<div class="grid">
+<div class="stat">
+<small>Total Sales</small>
+<strong id="salesTotal">₦0</strong>
+</div>
+<div class="stat">
+<small>Total Expenses</small>
+<strong id="expenseTotal">₦0</strong>
+</div>
+<div class="stat">
+<small>Products</small>
+<strong id="productTotal">0</strong>
+</div>
+<div class="stat">
+<small>Stock Bottles</small>
+<strong id="stockTotal">0</strong>
+</div>
+</div>
 
-      <div class="card">
-        <h3>🥤 Products & Stock</h3>
-        <p>Manage drinks, bottle quantities and crates.</p>
-      </div>
+<div class="panel">
+<h3>Account Information</h3>
+<p id="profileInfo" class="muted">Loading profile...</p>
+</div>
 
-      <div class="card">
-        <h3>💰 Sales</h3>
-        <p>Record daily sales of bottles and crates.</p>
-      </div>
+<div class="panel">
+<h3>Next Features</h3>
+<p class="muted">Product management, recording sales, purchases, expenses, staff accounts and reports will be added in the next stages.</p>
+</div>
+<p id="dashboardMessage" class="muted"></p>
+</section>
+</main>
 
-      <div class="card">
-        <h3>📦 Purchases</h3>
-        <p>Record new stock purchased for the shop.</p>
-      </div>
-
-      <div class="card">
-        <h3>🧾 Expenses</h3>
-        <p>Keep records of shop expenses.</p>
-      </div>
-
-      <div class="card">
-        <h3>👥 Staff</h3>
-        <p>Manage staff accounts and responsibilities.</p>
-      </div>
-
-      <div class="card">
-        <h3>📈 Reports</h3>
-        <p>Review sales, expenses and business performance.</p>
-      </div>
-    </section>
-
-    <div class="status">
-      <strong>Project setup:</strong>
-      Website foundation created. Database connection,
-      login and management functions will be added next.
-    </div>
-  </main>
-
-  <footer>
-    © 2026 Iya Ibeji Store. All rights reserved.
-  </footer>
 <script type="module">
-  import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
+import { createClient } from
+'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 
-  const SUPABASE_URL = "https://xwbveamshbiuxpcrndtt.supabase.co";
+const SUPABASE_URL = "https://xwbveamshbiuxpcrndtt.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_WG86NnfvHYIqeI8BlUw_TA_nvGTBgTR";
 
-  const SUPABASE_ANON_KEY = "sb_publishable_WG86NnfvHYIqeI8BlUw_TA_nvGTBgTR";
+const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-  const supabase = createClient(
-    SUPABASE_URL,
-    SUPABASE_ANON_KEY
+const loginSection = document.getElementById('login');
+const dashboard = document.getElementById('dashboard');
+const message = document.getElementById('message');
+
+const money = value => '₦' + Number(value || 0).toLocaleString('en-NG');
+
+async function showDashboard(user) {
+  loginSection.classList.add('hidden');
+  dashboard.classList.remove('hidden');
+
+  document.getElementById('welcome').textContent =
+    'Welcome to Iya Ibeji Store';
+
+  const profileResult = await supabase
+    .from('profiles')
+    .select('full_name, role')
+    .eq('id', user.id)
+    .maybeSingle();
+
+  if (profileResult.error || !profileResult.data) {
+    document.getElementById('profileInfo').textContent =
+      'Your profile could not be loaded. Please ask the administrator to check your account.';
+    document.getElementById('userRole').textContent =
+      'Profile not available';
+    return;
+  }
+
+  const profile = profileResult.data;
+
+  document.getElementById('welcome').textContent =
+    'Welcome, ' + (profile.full_name || 'Member');
+
+  document.getElementById('userRole').textContent =
+    'Role: ' + (profile.role || 'Not assigned');
+
+  document.getElementById('profileInfo').textContent =
+    'Name: ' + (profile.full_name || 'Not set') +
+    ' | Role: ' + (profile.role || 'Not set');
+
+  await loadSummary();
+}
+
+async function loadSummary() {
+  const notice = document.getElementById('dashboardMessage');
+  notice.textContent = 'Loading store information...';
+
+  const [sales, expenses, products] = await Promise.all([
+    supabase.from('sales').select('total_amount'),
+    supabase.from('expenses').select('amount'),
+    supabase.from('products').select('stock_bottles')
+  ]);
+
+  const errors = [sales, expenses, products]
+    .filter(result => result.error);
+
+  if (errors.length) {
+    notice.textContent =
+      'Some information could not load. Please check database permissions.';
+  } else {
+    notice.textContent = 'Store information loaded.';
+  }
+
+  const salesSum = (sales.data || []).reduce(
+    (sum, item) => sum + Number(item.total_amount || 0), 0
   );
 
-  window.supabase = supabase;
+  const expenseSum = (expenses.data || []).reduce(
+    (sum, item) => sum + Number(item.amount || 0), 0
+  );
 
-  console.log("Iya Ibeji Store Supabase connection initialized.");
+  const stockSum = (products.data || []).reduce(
+    (sum, item) => sum + Number(item.stock_bottles || 0), 0
+  );
+
+  document.getElementById('salesTotal').textContent = money(salesSum);
+  document.getElementById('expenseTotal').textContent = money(expenseSum);
+  document.getElementById('productTotal').textContent =
+    products.data ? products.data.length : '—';
+  document.getElementById('stockTotal').textContent =
+    products.data ? stockSum.toLocaleString() : '—';
+}
+
+document.getElementById('loginForm').addEventListener('submit', async event => {
+  event.preventDefault();
+
+  const button = document.getElementById('loginButton');
+  button.disabled = true;
+  button.textContent = 'Signing in...';
+  message.textContent = '';
+
+  const email = document.getElementById('email').value.trim();
+  const password = document.getElementById('password').value;
+
+  const { data, error } = await supabase.auth.signInWithPassword({
+    email,
+    password
+  });
+
+  button.disabled = false;
+  button.textContent = 'Sign In';
+
+  if (error) {
+    message.textContent = 'Login failed: ' + error.message;
+    return;
+  }
+
+  if (data.user) await showDashboard(data.user);
+});
+
+document.getElementById('logout').addEventListener('click', async () => {
+  const { error } = await supabase.auth.signOut();
+  if (error) {
+    document.getElementById('dashboardMessage').textContent = error.message;
+    return;
+  }
+  dashboard.classList.add('hidden');
+  loginSection.classList.remove('hidden');
+  document.getElementById('password').value = '';
+});
+
+const { data: { session } } = await supabase.auth.getSession();
+
+if (session?.user) {
+  await showDashboard(session.user);
+}
 </script>
-
 </body>
 </html>
