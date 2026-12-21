@@ -79,9 +79,36 @@ button:disabled{opacity:.5}
 <p id="profileInfo" class="muted">Loading profile...</p>
 </div>
 
-<div class="panel">
-<h3>Next Features</h3>
-<p class="muted">Product management, recording sales, purchases, expenses, staff accounts and reports will be added in the next stages.</p>
+<div class="panel" id="productsPanel">
+<h3>Products Management</h3>
+<p class="muted">Add and manage store products.</p>
+
+<form id="productForm">
+<label>Product name</label>
+<input id="productName" type="text" placeholder="e.g. Coke Plastic" required>
+
+<label>Packaging size</label>
+<select id="packageSize" required>
+<option value="10">Pack of 10 bottles</option>
+<option value="24">Crate of 24 bottles</option>
+</select>
+
+<label>Cost price per bottle (₦)</label>
+<input id="costPrice" type="number" min="0" step="0.01" required>
+
+<label>Selling price per bottle (₦)</label>
+<input id="sellingPrice" type="number" min="0" step="0.01" required>
+
+<label>Opening stock (bottles)</label>
+<input id="openingStock" type="number" min="0" step="1" required>
+
+<button type="submit">Add Product</button>
+</form>
+
+<p id="productMessage" class="muted"></p>
+
+<h3>Available Products</h3>
+<div id="productList">Loading products...</div>
 </div>
 <p id="dashboardMessage" class="muted"></p>
 </section>
@@ -177,7 +204,94 @@ async function loadSummary() {
   document.getElementById('stockTotal').textContent =
     products.data ? stockSum.toLocaleString() : '—';
 }
+// PRODUCT MANAGEMENT
 
+async function loadProducts() {
+  const productList = document.getElementById('productList');
+  productList.textContent = 'Loading products...';
+
+  const { data, error } = await supabase
+    .from('products')
+    .select('id, name, crate_size, cost_per_bottle, selling_price_per_bottle, stock_bottles')
+    .eq('active', true)
+    .order('name');
+
+  if (error) {
+    productList.textContent = 'Could not load products: ' + error.message;
+    return;
+  }
+
+  productList.replaceChildren();
+
+  if (!data || data.length === 0) {
+    productList.textContent = 'No products added yet.';
+    return;
+  }
+
+  data.forEach(product => {
+    const item = document.createElement('div');
+    item.className = 'panel';
+
+    const name = document.createElement('strong');
+    name.textContent = product.name;
+
+    const details = document.createElement('p');
+    details.textContent =
+      'Package: ' + product.crate_size +
+      ' bottles | Stock: ' + product.stock_bottles +
+      ' bottles | Selling price per bottle: ' +
+      money(product.selling_price_per_bottle);
+
+    item.append(name, details);
+    productList.appendChild(item);
+  });
+}
+
+document.getElementById('productForm').addEventListener('submit', async event => {
+  event.preventDefault();
+
+  const form = event.currentTarget;
+  const productMessage = document.getElementById('productMessage');
+  const submitButton = form.querySelector('button[type="submit"]');
+
+  const name = document.getElementById('productName').value.trim();
+  const packageSize = Number(document.getElementById('packageSize').value);
+  const costPrice = Number(document.getElementById('costPrice').value);
+  const sellingPrice = Number(document.getElementById('sellingPrice').value);
+  const openingStock = Number(document.getElementById('openingStock').value);
+
+  if (!name || ![10, 24].includes(packageSize) ||
+      costPrice < 0 || sellingPrice < 0 || openingStock < 0) {
+    productMessage.textContent = 'Please enter valid product details.';
+    return;
+  }
+
+  submitButton.disabled = true;
+  productMessage.textContent = 'Saving product...';
+
+  const { error } = await supabase
+    .from('products')
+    .insert([{
+      name,
+      crate_size: packageSize,
+      cost_per_bottle: costPrice,
+      selling_price_per_bottle: sellingPrice,
+      stock_bottles: openingStock,
+      active: true
+    }]);
+
+  submitButton.disabled = false;
+
+  if (error) {
+    productMessage.textContent = 'Could not save product: ' + error.message;
+    return;
+  }
+
+  form.reset();
+  productMessage.textContent = 'Product saved successfully.';
+  await loadProducts();
+  await loadSummary();
+  });
 document.getElementById('loginForm').addEventListener('submit', async event => {
   event.preventDefault();
 
