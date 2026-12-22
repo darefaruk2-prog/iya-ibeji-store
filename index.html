@@ -772,7 +772,7 @@ $('saveSaleBtn').addEventListener('click', async () => {
     lines.map(l => ({
       sale_id: sale.id, product_id: l.product_id,
       quantity_bottles: l.quantity_bottles, unit_price: l.unit_price,
-      subtotal: l.quantity_bottles * l.unit_price
+      
     }))
   );
 
