@@ -469,4 +469,601 @@ $('logoutBtn').addEventListener('click', async () => {
   $('app').classList.add('hidden');
   $('appHeader').classList.add('hidden');
   $('bottomNav').classList.add('hidden');
-  $('loginView').classList.remo
+  $('loginView').classList.remove('hidden');
+  $('password').value = '';
+});
+
+async function enterApp(user) {
+  currentUser = user;
+  const { data: profile, error } = await supabase
+    .from('profiles').select('full_name, role').eq('id', user.id).maybeSingle();
+
+  if (error || !profile) {
+    $('message').textContent = 'Your profile could not be loaded. Ask the administrator to check your account.';
+    await supabase.auth.signOut();
+    return;
+  }
+
+  currentProfile = profile;
+  $('headerName').textContent = profile.full_name || 'Member';
+  $('headerRole').textContent = (profile.role || '').toUpperCase();
+
+  $('loginView').classList.add('hidden');
+  $('app').classList.remove('hidden');
+  $('appHeader').classList.remove('hidden');
+  $('bottomNav').classList.remove('hidden');
+
+  applyPermissions();
+  await loadProducts();
+  addSaleLine();
+  await refreshAll();
+  go('dashboard');
+}
+
+function applyPermissions() {
+  // Staff: hide purchases, expenses, product form, staff management
+  const mgr = canManage();
+  $('productFormPanel').style.display = mgr ? '' : 'none';
+  $('page-purchases').querySelectorAll('#purchaseFormPanel')[0].style.display = mgr ? '' : 'none';
+  $('expenseFormPanel').style.display = mgr ? '' : 'none';
+  $('staffNotePanel').style.display = isOwner() ? '' : 'none';
+  document.querySelector('[data-page="purchases"]').style.display = mgr ? '' : 'none';
+}
+
+/* ================= NAVIGATION ================= */
+function go(page) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  $('page-' + page).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(b =>
+    b.classList.toggle('active', b.dataset.page === page));
+  window.scrollTo({ top: 0 });
+  const loaders = {
+    dashboard: loadDashboard, products: renderProductList,
+    sales: () => { populateProductSelects(); renderSaleTotal(); loadTodaySales(); },
+    purchases: () => { populateProductSelects(); loadPurchases(); },
+    expenses: loadExpenses, inventory: loadInventory, staff: loadStaff,
+    reports: initReportDates
+  };
+  (loaders[page] || (() => {}))();
+}
+document.querySelectorAll('.nav-item').forEach(b =>
+  b.addEventListener('click', () => go(b.dataset.page)));
+
+async function refreshAll() {
+  await loadProducts();
+  await Promise.all([loadDashboard(), loadTodaySales(), loadPurchases(),
+    loadExpenses(), loadInventory(), loadStaff()]);
+}
+
+/* ================= PRODUCTS ================= */
+async function loadProducts() {
+  const { data, error } = await supabase
+    .from('products')
+    .select('id, name, category, crate_size, cost_per_bottle, selling_price_per_bottle, stock_bottles, active')
+    .order('name');
+  if (error) { allProducts = []; return; }
+  allProducts = data || [];
+}
+
+function renderProductList() {
+  const box = $('productList');
+  if (!allProducts.length) { box.innerHTML = '<p class="muted">No products added yet.</p>'; return; }
+  box.innerHTML = allProducts.map(p => `
+    <div class="list-item">
+      <div class="top">
+        <strong>${esc(p.name)}</strong>
+        <span class="badge ${p.active ? 'active' : 'inactive'}">${p.active ? 'Active' : 'Off'}</span>
+      </div>
+      <p class="muted" style="margin:6px 0">Pack: ${qty(p.crate_size)} bottles ·
+        Cost: ${money(p.cost_per_bottle)} · Sell: ${money(p.selling_price_per_bottle)} ·
+        Stock: <span class="${p.stock_bottles < LOW_STOCK ? 'low-stock' : ''}">${qty(p.stock_bottles)} bottles</span></p>
+      ${canManage() ? `
+      <div class="btn-row">
+        <button class="btn-secondary btn-small" onclick="window.__editProduct(${p.id})">Edit</button>
+        <button class="btn-secondary btn-small" onclick="window.__toggleProduct(${p.id}, ${!p.active})">${p.active ? 'Deactivate' : 'Activate'}</button>
+      </div>` : ''}
+    </div>`).join('');
+}
+
+$('productForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const msg = $('productMessage');
+  const btn = $('productSubmitBtn');
+  const editId = $('editProductId').value;
+
+  const rec = {
+    name: $('productName').value.trim(),
+    crate_size: Number($('packageSize').value),
+    cost_per_bottle: Number($('costPrice').value),
+    selling_price_per_bottle: Number($('sellingPrice').value),
+  };
+
+  if (!rec.name || rec.crate_size < 1) {
+    setMsg('productMessage', 'Enter a valid name and pack size.', false); return;
+  }
+
+  btn.disabled = true; msg.textContent = 'Saving...'; msg.className = 'msg muted';
+
+  let error;
+  if (editId) {
+    ({ error } = await supabase.from('products').update(rec).eq('id', editId));
+  } else {
+    rec.stock_bottles = Number($('openingStock').value) || 0;
+    rec.active = true;
+    ({ error } = await supabase.from('products').insert([rec]));
+  }
+  btn.disabled = false;
+
+  if (error) { setMsg('productMessage', 'Could not save: ' + error.message, false); return; }
+
+  setMsg('productMessage', editId ? 'Product updated.' : 'Product saved.', true);
+  resetProductForm();
+  await refreshAll();
+  renderProductList();
+});
+
+window.__editProduct = id => {
+  const p = allProducts.find(x => x.id === id);
+  if (!p) return;
+  $('editProductId').value = p.id;
+  $('productName').value = p.name;
+  $('packageSize').value = p.crate_size;
+  $('costPrice').value = p.cost_per_bottle;
+  $('sellingPrice').value = p.selling_price_per_bottle;
+  $('openingStockWrap').style.display = 'none';
+  $('productFormTitle').textContent = 'Edit: ' + p.name;
+  $('productSubmitBtn').textContent = 'Save Changes';
+  $('editCancelRow').classList.remove('hidden');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+};
+
+function resetProductForm() {
+  $('productForm').reset();
+  $('editProductId').value = '';
+  $('openingStockWrap').style.display = '';
+  $('productFormTitle').textContent = 'Add New Product';
+  $('productSubmitBtn').textContent = 'Add Product';
+  $('editCancelRow').classList.add('hidden');
+}
+$('cancelEditBtn').addEventListener('click', resetProductForm);
+
+window.__toggleProduct = async (id, makeActive) => {
+  const { error } = await supabase.from('products').update({ active: makeActive }).eq('id', id);
+  if (error) { alert('Could not update product: ' + error.message); return; }
+  await refreshAll(); renderProductList();
+};
+
+/* ================= DASHBOARD ================= */
+async function loadDashboard() {
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+
+  const [sales, expenses, products, recent, movements] = await Promise.all([
+    supabase.from('sales').select('total_amount, created_at'),
+    supabase.from('expenses').select('amount'),
+    supabase.from('products').select('stock_bottles, active'),
+    supabase.from('sales').select('id, total_amount, payment_method, created_at').order('created_at', { ascending: false }).limit(6),
+    supabase.from('stock_movements').select('product_id, movement_type, quantity_change, created_at').order('created_at', { ascending: false }).limit(4)
+  ]);
+
+  if (products.data) {
+    $('productTotal').textContent = products.data.length;
+    $('stockTotal').textContent = qty(products.data.reduce((s, p) => s + Number(p.stock_bottles || 0), 0));
+  }
+  $('salesTotal').textContent = money((sales.data || []).reduce((s, i) => s + Number(i.total_amount || 0), 0));
+  $('expenseTotal').textContent = money((expenses.data || []).reduce((s, i) => s + Number(i.amount || 0), 0));
+
+  // 7-day chart
+  const days = [...Array(7)].map((_, i) => {
+    const d = new Date(today); d.setDate(d.getDate() - (6 - i));
+    return { d, sum: 0 };
+  });
+  (sales.data || []).forEach(s => {
+    const t = new Date(s.created_at);
+    const slot = days.find(x => x.d.toDateString() === t.toDateString());
+    if (slot) slot.sum += Number(s.total_amount || 0);
+  });
+  const max = Math.max(...days.map(x => x.sum), 1);
+  $('salesChart').innerHTML = days.map(x => `
+    <div class="col">
+      <div class="bar" style="height:${Math.round(x.sum / max * 100)}%"></div>
+      <span class="lbl">${x.d.toLocaleDateString('en-NG', { weekday: 'narrow' })}</span>
+    </div>`).join('');
+
+  // Low stock
+  const low = allProducts.filter(p => p.active && p.stock_bottles < LOW_STOCK);
+  $('lowStockList').innerHTML = low.length
+    ? low.map(p => `<div class="list-item"><div class="top"><strong>${esc(p.name)}</strong><span class="low-stock">${qty(p.stock_bottles)} bottles left</span></div></div>`).join('')
+    : '<p class="muted">All products have good stock levels.</p>';
+
+  // Recent sales
+  $('recentSales').innerHTML = (recent.data || []).length
+    ? recent.data.map(s => `
+      <div class="list-item">
+        <div class="top"><strong>Sale #${s.id}</strong><span class="amt">${money(s.total_amount)}</span></div>
+        <p class="muted" style="margin:4px 0 0">${dateLabel(s.created_at)} · ${esc(s.payment_method || '')}</p>
+      </div>`).join('')
+    : '<p class="muted">No sales recorded yet.</p>';
+}
+
+/* ================= SALES ================= */
+function activeProducts() { return allProducts.filter(p => p.active); }
+
+function populateProductSelects() {
+  const opts = activeProducts().map(p =>
+    `<option value="${p.id}">${esc(p.name)} (stock: ${p.stock_bottles})</option>`).join('');
+  $('purchaseProduct').innerHTML = opts || '<option value="">No products</option>';
+  document.querySelectorAll('.sale-product').forEach(sel => { sel.innerHTML = opts; });
+}
+
+function addSaleLine() {
+  const div = document.createElement('div');
+  div.className = 'sale-line';
+  div.innerHTML = `
+    <div><label>Product</label><select class="sale-product"></select></div>
+    <div><label>Qty</label><input class="sale-qty" type="number" min="1" step="1" value="1"></div>
+    <div><label>Price ₦</label><input class="sale-price" type="number" min="0" step="0.01"></div>
+    <button class="rm" type="button" title="Remove">×</button>`;
+  const sel = div.querySelector('.sale-product');
+  const price = div.querySelector('.sale-price');
+  const upd = () => {
+    const p = allProducts.find(x => x.id === Number(sel.value));
+    if (p) price.value = p.selling_price_per_bottle;
+    renderSaleTotal();
+  };
+  sel.addEventListener('change', upd);
+  div.querySelector('.sale-qty').addEventListener('input', renderSaleTotal);
+  price.addEventListener('input', renderSaleTotal);
+  div.querySelector('.rm').addEventListener('click', () => {
+    if (document.querySelectorAll('.sale-line').length > 1) div.remove();
+    renderSaleTotal();
+  });
+  $('saleLines').appendChild(div);
+  populateProductSelects();
+  upd();
+}
+$('addSaleLineBtn').addEventListener('click', addSaleLine);
+
+function saleLinesData() {
+  return [...document.querySelectorAll('.sale-line')].map(row => ({
+    product_id: Number(row.querySelector('.sale-product').value),
+    quantity_bottles: Number(row.querySelector('.sale-qty').value),
+    unit_price: Number(row.querySelector('.sale-price').value)
+  })).filter(l => l.product_id && l.quantity_bottles > 0 && l.unit_price >= 0);
+}
+
+function renderSaleTotal() {
+  $('saleTotal').textContent = money(
+    saleLinesData().reduce((s, l) => s + l.quantity_bottles * l.unit_price, 0));
+}
+
+$('saveSaleBtn').addEventListener('click', async () => {
+  const lines = saleLinesData();
+  if (!lines.length) { setMsg('saleMessage', 'Add at least one item.', false); return; }
+
+  // Client-side stock check (the database also enforces this)
+  for (const l of lines) {
+    const p = allProducts.find(x => x.id === l.product_id);
+    if (p && p.stock_bottles < l.quantity_bottles) {
+      setMsg('saleMessage', `Not enough stock for ${p.name}. Available: ${p.stock_bottles}.`, false);
+      return;
+    }
+  }
+
+  const btn = $('saveSaleBtn');
+  btn.disabled = true; btn.textContent = 'Saving...';
+  $('saleMessage').textContent = '';
+
+  const total = lines.reduce((s, l) => s + l.quantity_bottles * l.unit_price, 0);
+
+  // 1. Insert the sale
+  const { data: sale, error: saleErr } = await supabase
+    .from('sales')
+    .insert({ recorded_by: currentUser.id, total_amount: total, payment_method: $('paymentMethod').value })
+    .select().single();
+
+  if (saleErr) {
+    btn.disabled = false; btn.textContent = 'Save Sale';
+    setMsg('saleMessage', 'Could not save sale: ' + saleErr.message, false);
+    return;
+  }
+
+  // 2. Insert items (database trigger deducts stock + logs movement)
+  const { error: itemErr } = await supabase.from('sale_items').insert(
+    lines.map(l => ({
+      sale_id: sale.id, product_id: l.product_id,
+      quantity_bottles: l.quantity_bottles, unit_price: l.unit_price,
+      subtotal: l.quantity_bottles * l.unit_price
+    }))
+  );
+
+  btn.disabled = false; btn.textContent = 'Save Sale';
+
+  if (itemErr) {
+    // Roll back the sale so no partial record stays
+    await supabase.from('sales').delete().eq('id', sale.id);
+    setMsg('saleMessage', 'Sale failed: ' + itemErr.message, false);
+    return;
+  }
+
+  setMsg('saleMessage', `Sale #${sale.id} saved. Stock updated automatically.`, true);
+  $('saleLines').replaceChildren();
+  addSaleLine();
+  await refreshAll();
+});
+
+async function loadTodaySales() {
+  const start = new Date(); start.setHours(0, 0, 0, 0);
+  const { data } = await supabase.from('sales')
+    .select('id, total_amount, payment_method, created_at')
+    .gte('created_at', start.toISOString())
+    .order('created_at', { ascending: false }).limit(10);
+  const sum = (data || []).reduce((s, x) => s + Number(x.total_amount || 0), 0);
+  $('todaySales').innerHTML = (data || []).length
+    ? `<p class="muted" style="margin-top:0">Today's total: <strong>${money(sum)}</strong> (${data.length} sale${data.length > 1 ? 's' : ''})</p>` +
+      data.map(s => `<div class="list-item"><div class="top"><strong>Sale #${s.id}</strong><span class="amt">${money(s.total_amount)}</span></div>
+        <p class="muted" style="margin:4px 0 0">${dateLabel(s.created_at)} · ${esc(s.payment_method || '')}</p></div>`).join('')
+    : '<p class="muted">No sales recorded today yet.</p>';
+}
+
+/* ================= PURCHASES ================= */
+$('savePurchaseBtn').addEventListener('click', async () => {
+  const productId = Number($('purchaseProduct').value);
+  const q = Number($('purchaseQty').value);
+  const cost = Number($('purchaseCost').value);
+  const note = $('purchaseNote').value.trim() || 'Stock purchase';
+
+  if (!productId || q <= 0 || cost < 0) {
+    setMsg('purchaseMessage', 'Enter a valid product, quantity and cost.', false); return;
+  }
+
+  const btn = $('savePurchaseBtn');
+  btn.disabled = true; btn.textContent = 'Saving...';
+
+  const { error } = await supabase.rpc('record_purchase', {
+    p_product_id: productId,
+    p_quantity_bottles: q,
+    p_cost_per_bottle: cost,
+    p_note: note
+  });
+
+  btn.disabled = false; btn.textContent = 'Save Purchase';
+
+  if (error) { setMsg('purchaseMessage', 'Could not save: ' + error.message, false); return; }
+
+  setMsg('purchaseMessage', 'Purchase saved. Stock increased automatically.', true);
+  $('purchaseQty').value = ''; $('purchaseCost').value = ''; $('purchaseNote').value = '';
+  await refreshAll();
+});
+
+async function loadPurchases() {
+  const { data } = await supabase.from('purchases')
+    .select('id, product_id, quantity_bottles, cost_per_bottle, created_at')
+    .order('created_at', { ascending: false }).limit(10);
+  $('purchaseList').innerHTML = (data || []).length
+    ? data.map(p => {
+        const prod = allProducts.find(x => x.id === p.product_id);
+        return `<div class="list-item"><div class="top"><strong>${esc(prod ? prod.name : 'Product #' + p.product_id)}</strong>
+          <span class="amt">+${qty(p.quantity_bottles)} bottles</span></div>
+          <p class="muted" style="margin:4px 0 0">${dateLabel(p.created_at)} · Cost: ${money(p.cost_per_bottle)}/bottle</p></div>`;
+      }).join('')
+    : '<p class="muted">No purchases recorded yet.</p>';
+}
+
+/* ================= EXPENSES ================= */
+$('saveExpenseBtn').addEventListener('click', async () => {
+  const desc = $('expenseDesc').value.trim();
+  const amt = Number($('expenseAmount').value);
+  if (!desc || amt <= 0) { setMsg('expenseMessage', 'Enter a description and a valid amount.', false); return; }
+
+  const btn = $('saveExpenseBtn');
+  btn.disabled = true; btn.textContent = 'Saving...';
+  const { error } = await supabase.from('expenses')
+    .insert({ description: desc, amount: amt, recorded_by: currentUser.id });
+  btn.disabled = false; btn.textContent = 'Save Expense';
+
+  if (error) { setMsg('expenseMessage', 'Could not save: ' + error.message, false); return; }
+
+  setMsg('expenseMessage', 'Expense saved.', true);
+  $('expenseDesc').value = ''; $('expenseAmount').value = '';
+  await refreshAll();
+});
+
+async function loadExpenses() {
+  const { data } = await supabase.from('expenses')
+    .select('id, description, amount, created_at, profiles(full_name)')
+    .order('created_at', { ascending: false }).limit(10);
+  $('expenseList').innerHTML = (data || []).length
+    ? data.map(x => `<div class="list-item"><div class="top"><strong>${esc(x.description)}</strong>
+        <span class="amt">${money(x.amount)}</span></div>
+        <p class="muted" style="margin:4px 0 0">${dateLabel(x.created_at)} · by ${esc(x.profiles?.full_name || '—')}</p></div>`).join('')
+    : '<p class="muted">No expenses recorded yet.</p>';
+}
+
+/* ================= INVENTORY ================= */
+async function loadInventory() {
+  const { data: movements } = await supabase.from('stock_movements')
+    .select('id, product_id, movement_type, quantity_change, note, created_at, profiles(full_name)')
+    .order('created_at', { ascending: false }).limit(20);
+
+  $('inventoryTable').querySelector('tbody').innerHTML = allProducts.map(p => `
+    <tr>
+      <td><strong>${esc(p.name)}</strong><br><span class="muted">${p.active ? '' : 'inactive'}</span></td>
+      <td>${qty(p.crate_size)}</td>
+      <td class="${p.stock_bottles < LOW_STOCK ? 'low-stock' : ''}">${qty(p.stock_bottles)}</td>
+      <td>${(p.stock_bottles / p.crate_size).toFixed(1)}</td>
+    </tr>`).join('');
+
+  $('movementList').innerHTML = (movements || []).length
+    ? movements.map(m => {
+        const prod = allProducts.find(x => x.id === m.product_id);
+        return `<div class="list-item">
+          <div class="top"><strong>${esc(prod ? prod.name : 'Product #' + m.product_id)}</strong>
+          <span class="amt">${m.quantity_change > 0 ? '+' : ''}${qty(m.quantity_change)}</span></div>
+          <p class="muted" style="margin:4px 0 0"><span class="badge ${esc(m.movement_type)}">${esc(m.movement_type)}</span>
+          ${dateLabel(m.created_at)} · by ${esc(m.profiles?.full_name || '—')}</p>
+          ${m.note ? `<p class="muted" style="margin:4px 0 0">${esc(m.note)}</p>` : ''}
+        </div>`;
+      }).join('')
+    : '<p class="muted">No stock movements yet.</p>';
+}
+
+/* ================= STAFF ================= */
+async function loadStaff() {
+  const { data } = await supabase.from('profiles')
+    .select('id, full_name, role, created_at').order('created_at');
+  $('staffList').innerHTML = (data || []).length
+    ? data.map(p => `
+      <div class="list-item">
+        <div class="top">
+          <strong>${esc(p.full_name || 'Unnamed')} ${p.id === currentUser.id ? '<span class="muted">(you)</span>' : ''}</strong>
+          <span class="badge role-${esc(p.role)}">${esc(p.role || 'none')}</span>
+        </div>
+        ${isOwner() && p.id !== currentUser.id ? `
+        <div class="btn-row">
+          <select class="role-select" data-user="${p.id}" style="max-width:150px;padding:9px">
+            <option value="staff" ${p.role === 'staff' ? 'selected' : ''}>staff</option>
+            <option value="manager" ${p.role === 'manager' ? 'selected' : ''}>manager</option>
+            <option value="owner" ${p.role === 'owner' ? 'selected' : ''}>owner</option>
+          </select>
+          <button class="btn-small" onclick="window.__setRole('${p.id}', this.previousElementSibling.value)">Update</button>
+        </div>` : ''}
+      </div>`).join('')
+    : '<p class="muted">No staff profiles found.</p>';
+}
+
+window.__setRole = async (userId, role) => {
+  const { error } = await supabase.rpc('set_user_role', { p_user_id: userId, p_role: role });
+  if (error) { alert('Could not change role: ' + error.message); return; }
+  await loadStaff();
+};
+
+/* ================= REPORTS ================= */
+let lastReport = null;
+
+function initReportDates() {
+  const t = new Date();
+  const first = new Date(t.getFullYear(), t.getMonth(), 1);
+  $('reportFrom').value = first.toISOString().slice(0, 10);
+  $('reportTo').value = t.toISOString().slice(0, 10);
+}
+
+$('generateReportBtn').addEventListener('click', generateReport);
+$('printReportBtn').addEventListener('click', () => window.print());
+$('exportReportBtn').addEventListener('click', exportReportCSV);
+
+async function generateReport() {
+  const from = $('reportFrom').value, to = $('reportTo').value;
+  if (!from || !to) { setMsg('reportMessage', 'Choose both dates.', false); return; }
+
+  const fromISO = new Date(from + 'T00:00:00').toISOString();
+  const toISO = new Date(to + 'T23:59:59.999').toISOString();
+
+  setMsg('reportMessage', 'Generating report...', true);
+
+  const [sales, items, expenses, purchases] = await Promise.all([
+    supabase.from('sales').select('id, total_amount, created_at, payment_method').gte('created_at', fromISO).lte('created_at', toISO),
+    supabase.from('sale_items').select('sale_id, product_id, quantity_bottles, unit_price, subtotal'),
+    supabase.from('expenses').select('description, amount, created_at').gte('created_at', fromISO).lte('created_at', toISO),
+    supabase.from('purchases').select('product_id, quantity_bottles, cost_per_bottle, created_at').gte('created_at', fromISO).lte('created_at', toISO)
+  ]);
+
+  if (sales.error || items.error || expenses.error || purchases.error) {
+    setMsg('reportMessage', 'Report failed to load. Check your connection and try again.', false);
+    return;
+  }
+
+  const saleIds = new Set(sales.data.map(s => s.id));
+  const periodItems = items.data.filter(i => saleIds.has(i.sale_id));
+
+  const totalSales = sales.data.reduce((s, x) => s + Number(x.total_amount || 0), 0);
+  const totalExpenses = expenses.data.reduce((s, x) => s + Number(x.amount || 0), 0);
+  const totalPurchaseCost = purchases.data.reduce((s, x) => s + x.quantity_bottles * Number(x.cost_per_bottle || 0), 0);
+
+  // Profit per product (uses each product's CURRENT cost per bottle)
+  const byProduct = {};
+  periodItems.forEach(i => {
+    if (!byProduct[i.product_id]) byProduct[i.product_id] = { bottles: 0, revenue: 0 };
+    byProduct[i.product_id].bottles += i.quantity_bottles;
+    byProduct[i.product_id].revenue += Number(i.subtotal || 0);
+  });
+  const rows = Object.entries(byProduct).map(([pid, v]) => {
+    const p = allProducts.find(x => x.id === Number(pid)) || {};
+    const cost = Number(p.cost_per_bottle || 0);
+    const profit = v.revenue - v.bottles * cost;
+    return { name: p.name || ('Product #' + pid), bottles: v.bottles, revenue: v.revenue, cost: cost, profit };
+  }).sort((a, b) => b.revenue - a.revenue);
+
+  const totalProfit = rows.reduce((s, r) => s + r.profit, 0);
+
+  lastReport = { from, to, totalSales, totalExpenses, totalPurchaseCost, totalProfit,
+    salesCount: sales.data.length, expenses: expenses.data, rows };
+
+  const net = totalSales - totalExpenses - totalPurchaseCost;
+  $('printArea').innerHTML = `
+    <div class="panel">
+      <h3>Business Report: ${from} → ${to}</h3>
+      <div class="grid" style="margin-top:10px">
+        <div class="stat"><small>Total Sales (${sales.data.length})</small><strong>${money(totalSales)}</strong></div>
+        <div class="stat"><small>Total Expenses</small><strong>${money(totalExpenses)}</strong></div>
+        <div class="stat"><small>Stock Bought (cost)</small><strong>${money(totalPurchaseCost)}</strong></div>
+        <div class="stat ${net < 0 ? 'warn' : ''}"><small>Net Position</small><strong>${money(net)}</strong></div>
+      </div>
+      <p class="muted">Gross profit on goods sold: <strong>${money(totalProfit)}</strong>
+      (selling price minus current cost price, before expenses)</p>
+    </div>
+    <div class="panel">
+      <h3>Sales by Product</h3>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Product</th><th>Bottles</th><th>Revenue</th><th>Est. Profit</th></tr></thead>
+        <tbody>${rows.map(r => `<tr>
+          <td><strong>${esc(r.name)}</strong></td>
+          <td>${qty(r.bottles)}</td>
+          <td>${money(r.revenue)}</td>
+          <td class="${r.profit < 0 ? 'low-stock' : ''}">${money(r.profit)}</td>
+        </tr>`).join('') || '<tr><td colspan="4" class="muted">No sales in this period.</td></tr>'}</tbody>
+      </table></div>
+    </div>
+    <div class="panel">
+      <h3>Expenses in Period (${expenses.data.length})</h3>
+      ${expenses.data.map(x => `<div class="list-item"><div class="top"><strong>${esc(x.description)}</strong>
+        <span class="amt">${money(x.amount)}</span></div>
+        <p class="muted" style="margin:4px 0 0">${dateLabel(x.created_at)}</p></div>`).join('') || '<p class="muted">No expenses in this period.</p>'}
+    </div>`;
+
+  setMsg('reportMessage', 'Report ready.', true);
+  $('printReportBtn').classList.remove('hidden');
+  $('exportReportBtn').classList.remove('hidden');
+}
+
+function exportReportCSV() {
+  if (!lastReport) return;
+  const lines = [
+    ['Iya Ibeji Store Report', lastReport.from, 'to', lastReport.to].join(','),
+    [],
+    ['Total Sales', lastReport.totalSales],
+    ['Sales Count', lastReport.salesCount],
+    ['Total Expenses', lastReport.totalExpenses],
+    ['Stock Purchase Cost', lastReport.totalPurchaseCost],
+    ['Estimated Gross Profit', lastReport.totalProfit],
+    [],
+    ['Product', 'Bottles Sold', 'Revenue', 'Estimated Profit'],
+    ...lastReport.rows.map(r => [r.name, r.bottles, r.revenue, r.profit]),
+    [],
+    ['Expenses'],
+    ['Description', 'Amount'],
+    ...lastReport.expenses.map(e => [e.description, e.amount])
+  ];
+  const blob = new Blob([lines.map(l => l.join(',')).join('\n')], { type: 'text/csv' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `iya-ibeji-report-${lastReport.from}-to-${lastReport.to}.csv`;
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+/* ================= SESSION RESTORE ================= */
+const { data: { session } } = await supabase.auth.getSession();
+if (session?.user) await enterApp(session.user);
+</script>
+</body>
+</html>
