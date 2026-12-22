@@ -489,6 +489,32 @@ const { data: { session } } = await supabase.auth.getSession();
 if (session?.user) {
   await showDashboard(session.user);
 }
+  // DASHBOARD NAVIGATION
+document.querySelectorAll('.nav-item').forEach(button => {
+  button.addEventListener('click', () => {
+    const section = button.dataset.section;
+
+    document.querySelectorAll('.nav-item').forEach(item => {
+      item.classList.remove('active');
+    });
+
+    button.classList.add('active');
+
+    if (section === 'dashboardHome') {
+      document.getElementById('productsPanel').scrollIntoView({
+        behavior: 'smooth'
+      });
+    } else if (section === 'productsPanel') {
+      document.getElementById('productsPanel').scrollIntoView({
+        behavior: 'smooth'
+      });
+    } else {
+      document.getElementById('dashboardMessage').textContent =
+        'The ' + button.textContent.trim() +
+        ' section is not available yet.';
+    }
+  });
+});
 </script>
 </body>
 </html>
