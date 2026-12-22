@@ -784,6 +784,19 @@ $('saveSaleBtn').addEventListener('click', async () => {
     setMsg('saleMessage', 'Sale failed: ' + itemErr.message, false);
     return;
   }
+for (const l of lines) {
+  const { error: stockErr } = await supabase.rpc('adjust_product_stock', {
+    p_product_id: l.product_id,
+    p_delta_bottles: -Math.abs(l.quantity_bottles),
+    p_movement_type: 'sale',
+    p_reference_sale_id: sale.id,
+    p_reason: 'POS sale'
+  });
+  if (stockErr) {
+    setMsg('saleMessage', 'Stock update failed: ' + stockErr.message, false);
+    return;
+  }
+}
 
   setMsg('saleMessage', `Sale #${sale.id} saved. Stock updated automatically.`, true);
   $('saleLines').replaceChildren();
