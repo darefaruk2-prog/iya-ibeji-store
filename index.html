@@ -367,6 +367,18 @@ tr:last-child td { border-bottom: 0; }
         <tbody></tbody>
       </table></div>
     </div>
+    <div class="panel" id="correctStockPanel">
+      <h3>Correct Stock Count</h3>
+      <p class="muted">Use this when the counted stock differs from the app. The change is logged as a correction.</p>
+      <label for="corrProduct">Product</label>
+      <select id="corrProduct"></select>
+      <label for="corrCount">Actual count (bottles)</label>
+      <input id="corrCount" type="number" min="0" step="1">
+      <label for="corrReason">Reason</label>
+      <input id="corrReason" type="text" placeholder="e.g. Recount, broken bottles">
+      <button class="btn-block" id="saveCorrBtn" type="button">Save Correction</button>
+      <p id="corrMessage" class="msg"></p>
+    </div>
     <div class="panel">
       <h3>Stock Movement History</h3>
       <div id="movementList"><p class="muted">Loading...</p></div>
@@ -506,6 +518,7 @@ function applyPermissions() {
   $('productFormPanel').style.display = mgr ? '' : 'none';
   $('page-purchases').querySelectorAll('#purchaseFormPanel')[0].style.display = mgr ? '' : 'none';
   $('expenseFormPanel').style.display = mgr ? '' : 'none';
+  $('correctStockPanel').style.display = mgr ? '' : 'none';
   $('staffNotePanel').style.display = isOwner() ? '' : 'none';
   document.querySelector('[data-page="purchases"]').style.display = mgr ? '' : 'none';
 }
@@ -521,7 +534,7 @@ function go(page) {
     dashboard: loadDashboard, products: renderProductList,
     sales: () => { populateProductSelects(); renderSaleTotal(); loadTodaySales(); },
     purchases: () => { populateProductSelects(); loadPurchases(); },
-    expenses: loadExpenses, inventory: loadInventory, staff: loadStaff,
+    expenses: loadExpenses, inventory: () => { loadInventory(); populateCorrSelect(); }, staff: loadStaff,
     reports: initReportDates
   };
   (loaders[page] || (() => {}))();
@@ -814,9 +827,32 @@ async function loadTodaySales() {
   $('todaySales').innerHTML = (data || []).length
     ? `<p class="muted" style="margin-top:0">Today's total: <strong>${money(sum)}</strong> (${data.length} sale${data.length > 1 ? 's' : ''})</p>` +
       data.map(s => `<div class="list-item"><div class="top"><strong>Sale #${s.id}</strong><span class="amt">${money(s.total_amount)}</span></div>
-        <p class="muted" style="margin:4px 0 0">${dateLabel(s.created_at)} · ${esc(s.payment_method || '')}</p></div>`).join('')
+        <p class="muted" style="margin:4px 0 0">${dateLabel(s.created_at)} · ${esc(s.payment_method || '')}</p>
+        ${canManage() ? `<div class="btn-row"><button class="btn-danger btn-small" onclick="window.__voidSale(${s.id})">Void sale</button></div>` : ''}
+        </div>`).join('')
     : '<p class="muted">No sales recorded today yet.</p>';
 }
+
+async function voidSale(saleId) {
+  if (!confirm(`Void sale #${saleId}? Its bottles go back into stock and the sale is removed.`)) return;
+  const { data: items, error } = await supabase.from('sale_items')
+    .select('product_id, quantity_bottles').eq('sale_id', saleId);
+  if (error) { alert('Could not load sale items: ' + error.message); return; }
+
+  for (const it of items || []) {
+    const { error: e } = await supabase.rpc('adjust_product_stock', {
+      p_product_id: it.product_id, p_delta_bottles: Number(it.quantity_bottles),
+      p_movement_type: 'correction', p_reference_sale_id: saleId, p_reason: `Voided sale #${saleId}`
+    });
+    if (e) { alert('Stock could not be restored: ' + e.message); return; }
+  }
+
+  const { error: de } = await supabase.from('sales').delete().eq('id', saleId);
+  if (de) { alert('Stock was restored but the sale could not be deleted: ' + de.message); return; }
+  await refreshAll();
+  loadTodaySales();
+}
+window.__voidSale = voidSale;
 
 /* ================= PURCHASES ================= */
 $('savePurchaseBtn').addEventListener('click', async () => {
@@ -919,6 +955,37 @@ async function loadInventory() {
       }).join('')
     : '<p class="muted">No stock movements yet.</p>';
 }
+
+/* ================= STOCK CORRECTION ================= */
+function populateCorrSelect() {
+  $('corrProduct').innerHTML = allProducts.map(p =>
+    `<option value="${p.id}">${esc(p.name)} (app: ${p.stock_bottles})</option>`).join('');
+}
+
+$('saveCorrBtn').addEventListener('click', async () => {
+  const id = Number($('corrProduct').value);
+  const count = $('corrCount').value;
+  const reason = $('corrReason').value.trim();
+  const p = allProducts.find(x => x.id === id);
+  if (!p || count === '' || Number(count) < 0) { setMsg('corrMessage', 'Choose a product and enter the actual count.', false); return; }
+  if (!reason) { setMsg('corrMessage', 'Enter a reason for the correction.', false); return; }
+
+  const delta = Number(count) - Number(p.stock_bottles);
+  if (delta === 0) { setMsg('corrMessage', 'The count already matches the app.', true); return; }
+
+  const btn = $('saveCorrBtn'); btn.disabled = true;
+  const { error } = await supabase.rpc('adjust_product_stock', {
+    p_product_id: id, p_delta_bottles: delta,
+    p_movement_type: 'correction', p_reference_sale_id: null, p_reason: reason
+  });
+  btn.disabled = false;
+  if (error) { setMsg('corrMessage', 'Could not save: ' + error.message, false); return; }
+
+  setMsg('corrMessage', `Stock changed by ${delta > 0 ? '+' : ''}${delta}. Now ${count} bottles.`, true);
+  $('corrCount').value = ''; $('corrReason').value = '';
+  await refreshAll();
+  populateCorrSelect();
+});
 
 /* ================= STAFF ================= */
 async function loadStaff() {
