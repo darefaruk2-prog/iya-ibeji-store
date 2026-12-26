@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -636,9 +635,9 @@ function showLiveReceipt({ saleId, items, total, paymentMethod, timestamp }) {
   const dt = timestamp ? new Date(timestamp) : new Date();
   const dateStr = dt.toLocaleDateString('en-NG') + ' ' + dt.toLocaleTimeString('en-NG', { hour: '2-digit', minute: '2-digit' });
   const ref = `II-${saleId}`;
-  const rowsHtml = items.map(it => `<div class="r-row"><span>${esc(it.name)} x${qty(it.quantity_bottles)}</span><span>${money(Number(it.subtotal ?? (it.quantity_bottles * it.unit_price)))}</span></div>`).join('');
+  const rowsHtml = items.map(it => `<div class="r-row"><span>${esc(it.name)} x${qty(it.quantity_bottles)}</span><span>${money(Number(it.subtotal ?? (Number(it.quantity_bottles) * Number(it.unit_price))))}</span></div>`).join('');
   $('receiptPrintArea').innerHTML = `<div class="receipt-box"><h4>Iya Ibeji Store</h4><div class="r-center">Thank you for your patronage!</div><div class="r-center">${esc(dateStr)}</div><div class="r-center">Receipt: ${esc(ref)}</div><hr>${rowsHtml}<hr><div class="r-row r-total"><span>TOTAL</span><span>${money(total)}</span></div><div class="r-row"><span>Payment</span><span>${esc(String(paymentMethod || 'cash').toUpperCase())}</span></div><hr><div class="r-center">Goods bought in good condition<br>are not returnable.</div></div>`;
-  latestReceiptText = `*IYA IBEJI STORE RECEIPT*\nRef: ${ref}\nDate: ${dateStr}\n----------------\n` + items.map(it => `• ${it.name} x${it.quantity_bottles} = ${money(Number(it.subtotal ?? (it.quantity_bottles * it.unit_price)))}`).join('\n') + `\n----------------\n*TOTAL: ${money(total)}*\nPaid via: ${String(paymentMethod || 'cash').toUpperCase()}\n\nThank you for shopping with us!`;
+  latestReceiptText = `*IYA IBEJI STORE RECEIPT*\nRef: ${ref}\nDate: ${dateStr}\n----------------\n` + items.map(it => `• ${it.name} x${it.quantity_bottles} = ${money(Number(it.subtotal ?? (Number(it.quantity_bottles) * Number(it.unit_price))))}`).join('\n') + `\n----------------\n*TOTAL: ${money(total)}*\nPaid via: ${String(paymentMethod || 'cash').toUpperCase()}\n\nThank you for shopping with us!`;
   $('receiptMessage').textContent = ''; $('liveReceiptPanel').classList.remove('hidden');
 }
 $('printReceiptBtn').addEventListener('click', () => { document.body.classList.add('printing-receipt'); window.print(); setTimeout(() => document.body.classList.remove('printing-receipt'), 300); });
@@ -663,18 +662,36 @@ $('copyReceiptBtn').addEventListener('click', async () => {
 });
 window.__viewReceipt = async (saleId, totalAmount, paymentMethod, createdAt) => {
   const { data: items } = await supabase.from('sale_items').select('product_id, quantity_bottles, unit_price, subtotal').eq('sale_id', saleId);
-  const mapped = (items || []).map(it => { const prod = allProducts.find(p => p.id === it.product_id); return { name: prod ? prod.name : `Product #${it.product_id}`, quantity_bottles: it.quantity_bottles, unit_price: it.unit_price, subtotal: it.subtotal }; });
+  const mapped = (items || []).map(it => {
+    const prod = allProducts.find(p => p.id === it.product_id);
+    return {
+      name: prod ? prod.name : `Product #${it.product_id}`,
+      quantity_bottles: it.quantity_bottles,
+      unit_price: it.unit_price,
+      subtotal: it.subtotal ?? (Number(it.quantity_bottles) * Number(it.unit_price))
+    };
+  });
   showLiveReceipt({ saleId, items: mapped.length ? mapped : [{ name: 'Sale Items', quantity_bottles: 1, unit_price: totalAmount, subtotal: totalAmount }], total: totalAmount, paymentMethod, timestamp: createdAt });
   $('liveReceiptPanel').scrollIntoView({ behavior: 'smooth' });
 };
 $('saveSaleBtn').addEventListener('click', async () => {
   const lines = saleLinesData(); if (!lines.length) { setMsg('saleMessage', 'Add at least one item.', false); return; }
-  for (const l of lines) { const p = allProducts.find(x => x.id === l.product_id); if (p && p.stock_bottles < l.quantity_bottles) { setMsg('saleMessage', `Not enough stock for ${p.name}. Available: ${p.stock_bottles}.`, false); return; } }
+  const requestedByProduct = {};
+  for (const l of lines) {
+    requestedByProduct[l.product_id] = (requestedByProduct[l.product_id] || 0) + l.quantity_bottles;
+  }
+  for (const [pid, needed] of Object.entries(requestedByProduct)) {
+    const p = allProducts.find(x => x.id === Number(pid));
+    if (p && p.stock_bottles < needed) {
+      setMsg('saleMessage', `Not enough stock for ${p.name}. Available: ${p.stock_bottles}.`, false);
+      return;
+    }
+  }
   const btn = $('saveSaleBtn'); btn.disabled = true; btn.textContent = 'Saving...'; $('saleMessage').textContent = '';
   const paymentMethod = $('paymentMethod').value, total = lines.reduce((s, l) => s + l.quantity_bottles * l.unit_price, 0);
   const { data: sale, error: saleErr } = await supabase.from('sales').insert({ recorded_by: currentUser.id, total_amount: total, payment_method: paymentMethod }).select().single();
   if (saleErr) { btn.disabled = false; btn.textContent = 'Save Sale'; setMsg('saleMessage', 'Could not save sale: ' + saleErr.message, false); return; }
-  const { error: itemErr } = await supabase.from('sale_items').insert(lines.map(l => ({ sale_id: sale.id, product_id: l.product_id, quantity_bottles: l.quantity_bottles, unit_price: l.unit_price, subtotal: l.quantity_bottles * l.unit_price })));
+  const { error: itemErr } = await supabase.from('sale_items').insert(lines.map(l => ({ sale_id: sale.id, product_id: l.product_id, quantity_bottles: l.quantity_bottles, unit_price: l.unit_price })));
   btn.disabled = false; btn.textContent = 'Save Sale';
   if (itemErr) { await supabase.from('sales').delete().eq('id', sale.id); setMsg('saleMessage', 'Sale failed: ' + itemErr.message, false); return; }
   showLiveReceipt({ saleId: sale.id, items: lines.map(l => { const prod = allProducts.find(x => x.id === l.product_id); return { name: prod ? prod.name : `Product #${l.product_id}`, quantity_bottles: l.quantity_bottles, unit_price: l.unit_price, subtotal: l.quantity_bottles * l.unit_price }; }), total, paymentMethod, timestamp: sale.created_at });
@@ -741,7 +758,13 @@ async function generateReport() {
   if (sales.error || items.error || expenses.error || purchases.error) { setMsg('reportMessage', 'Report failed to load. Check your connection and try again.', false); return; }
   const saleIds = new Set(sales.data.map(s => s.id)), periodItems = items.data.filter(i => saleIds.has(i.sale_id));
   const totalSales = sales.data.reduce((s, x) => s + Number(x.total_amount || 0), 0), totalExpenses = expenses.data.reduce((s, x) => s + Number(x.amount || 0), 0), totalPurchaseCost = purchases.data.reduce((s, x) => s + x.quantity_bottles * Number(x.cost_per_bottle || 0), 0);
-  const byProduct = {}; periodItems.forEach(i => { if (!byProduct[i.product_id]) byProduct[i.product_id] = { bottles: 0, revenue: 0 }; byProduct[i.product_id].bottles += i.quantity_bottles; byProduct[i.product_id].revenue += Number(i.subtotal || 0); });
+  const byProduct = {};
+  periodItems.forEach(i => {
+    if (!byProduct[i.product_id]) byProduct[i.product_id] = { bottles: 0, revenue: 0 };
+    const sub = Number(i.subtotal ?? (Number(i.quantity_bottles) * Number(i.unit_price)));
+    byProduct[i.product_id].bottles += i.quantity_bottles;
+    byProduct[i.product_id].revenue += sub;
+  });
   const rows = Object.entries(byProduct).map(([pid, v]) => { const p = allProducts.find(x => x.id === Number(pid)) || {}; const cost = Number(p.cost_per_bottle || 0); return { name: p.name || ('Product #' + pid), bottles: v.bottles, revenue: v.revenue, cost, profit: v.revenue - v.bottles * cost }; }).sort((a, b) => b.revenue - a.revenue);
   const totalProfit = rows.reduce((s, r) => s + r.profit, 0);
   lastReport = { from, to, totalSales, totalExpenses, totalPurchaseCost, totalProfit, salesCount: sales.data.length, expenses: expenses.data, rows };
@@ -764,11 +787,12 @@ $('setPasswordForm').addEventListener('submit', async e => {
   const { data: { session: s } } = await supabase.auth.getSession(); if (s?.user) await enterApp(s.user);
 });
 try {
-  
+  const { data: { session } } = await supabase.auth.getSession();
+  if (isSetupFlow && session?.user) { $('loginView').classList.add('hidden'); $('setPasswordView').classList.remove('hidden'); }
+  else if (session?.user) { await enterApp(session.user); }
 } catch (err) {
   $('message').textContent = 'Session check failed: ' + (err?.message || err);
 }
 </script>
 </body>
 </html>
-```
