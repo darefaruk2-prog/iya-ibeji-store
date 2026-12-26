@@ -764,9 +764,7 @@ $('setPasswordForm').addEventListener('submit', async e => {
   const { data: { session: s } } = await supabase.auth.getSession(); if (s?.user) await enterApp(s.user);
 });
 try {
-  const { data: { session } } = await supabase.auth.getSession();
-  if (isSetupFlow && session?.user) { $('loginView').classList.add('hidden'); $('setPasswordView').classList.remove('hidden'); }
-  else if (session?.user) { await enterApp(session.user); }
+  
 } catch (err) {
   $('message').textContent = 'Session check failed: ' + (err?.message || err);
 }
