@@ -6,111 +6,104 @@
 <title>Iya Ibeji Store — Management</title>
 <style>
 :root {
---primary: #087a50;
---primary-dark: #064b34;
---primary-light: #e7f5ed;
---background: #f5f8f6;
---surface: #ffffff;
---text: #172b22;
---muted: #718078;
---border: #e5ece7;
---danger: #b42318;
---danger-bg: #fff0f0;
---warning: #b54708;
---warning-bg: #fef4e6;
---shadow: 0 8px 28px rgba(20, 60, 40, 0.07);
---radius: 16px;
+  --primary: #087a50;
+  --primary-dark: #064b34;
+  --primary-light: #e7f5ed;
+  --background: #f5f8f6;
+  --surface: #ffffff;
+  --text: #172b22;
+  --muted: #718078;
+  --border: #e5ece7;
+  --danger: #b42318;
+  --danger-bg: #fff0f0;
+  --warning: #b54708;
+  --warning-bg: #fef4e6;
+  --shadow: 0 8px 28px rgba(20, 60, 40, 0.07);
+  --radius: 16px;
 }
-​{ box-sizing: border-box; }
+* { box-sizing: border-box; }
 body {
-margin: 0;
-background: var(--background);
-color: var(--text);
-font-family: 'Segoe UI', Roboto, Arial, sans-serif;
-line-height: 1.5;
--webkit-tap-highlight-color: transparent;
+  margin: 0;
+  background: var(--background);
+  color: var(--text);
+  font-family: 'Segoe UI', Roboto, Arial, sans-serif;
+  line-height: 1.5;
+  -webkit-tap-highlight-color: transparent;
 }
 .hidden { display: none !important; }
 .muted { color: var(--muted); font-size: 13px; }
 .error-text { color: var(--danger); font-size: 14px; white-space: pre-wrap; }
 .success-text { color: var(--primary); font-size: 14px; }
-​/* ---------- Header ---------- */
+
+/* ---------- Header ---------- */
 .app-header {
-position: sticky; top: 0; z-index: 50;
-background: linear-gradient(120deg, #053d2b, var(--primary));
-color: #fff;
-padding: 14px 16px;
-box-shadow: 0 4px 18px rgba(0, 60, 35, 0.18);
+  position: sticky; top: 0; z-index: 50;
+  background: linear-gradient(120deg, #053d2b, var(--primary));
+  color: #fff;
+  padding: 14px 16px;
+  box-shadow: 0 4px 18px rgba(0, 60, 35, 0.18);
 }
 .app-header .row { display: flex; align-items: center; justify-content: space-between; gap: 10px; max-width: 900px; margin: auto; }
 .app-header h1 { margin: 0; font-size: 18px; letter-spacing: -0.3px; }
 .app-header .sub { font-size: 12px; color: #cdeeda; margin: 2px 0 0; }
-.header-actions { display: flex; align-items: center; gap: 10px; }
 .header-user { text-align: right; font-size: 12px; color: #d2f1df; }
 .header-user strong { display: block; color: #fff; font-size: 13px; }
-.role-pill {
-display: inline-block;
-margin-top: 2px;
-padding: 1px 7px;
-border-radius: 999px;
-font-size: 10px;
-font-weight: 700;
-letter-spacing: 0.5px;
-background: rgba(255,255,255,0.2);
-color: #fff;
-}
 .btn-logout {
-background: rgba(255,255,255,0.14);
-color: #fff; border: 1px solid rgba(255,255,255,0.35);
-border-radius: 9px; padding: 7px 12px; font-size: 12px; font-weight: 600; cursor: pointer;
+  background: rgba(255,255,255,0.14);
+  color: #fff; border: 1px solid rgba(255,255,255,0.35);
+  border-radius: 9px; padding: 7px 12px; font-size: 12px; font-weight: 600; cursor: pointer;
 }
 .btn-logout:active { background: rgba(255,255,255,0.25); }
-​/* ---------- Layout ---------- */
+
+/* ---------- Layout ---------- */
 main { max-width: 900px; margin: 0 auto; padding: 16px 14px 110px; }
 .page { display: none; }
 .page.active { display: block; animation: fadein 0.25s ease; }
 @keyframes fadein { from { opacity: 0; transform: translateY(6px);} to { opacity: 1; transform: none;} }
-​.panel {
-background: var(--surface);
-border: 1px solid var(--border);
-border-radius: var(--radius);
-box-shadow: var(--shadow);
-padding: 18px;
-margin-bottom: 16px;
+
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 18px;
+  margin-bottom: 16px;
 }
 .panel h3 { margin: 0 0 4px; font-size: 17px; letter-spacing: -0.3px; }
 .panel > .muted { margin-top: 0; }
 .section-title { font-size: 19px; margin: 18px 2px 10px; letter-spacing: -0.3px; }
-​/* ---------- Cards ---------- */
-.grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 16px; }
+
+/* ---------- Cards ---------- */
+.grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
 .stat {
-background: var(--surface); border: 1px solid var(--border);
-border-radius: var(--radius); box-shadow: var(--shadow);
-padding: 16px 14px;
-position: relative; overflow: hidden;
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); box-shadow: var(--shadow);
+  padding: 16px 14px;
+  position: relative; overflow: hidden;
 }
 .stat::before {
-content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 4px;
-background: var(--primary); border-radius: 4px 0 0 4px;
+  content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 4px;
+  background: var(--primary); border-radius: 4px 0 0 4px;
 }
 .stat.warn::before { background: var(--warning); }
 .stat small { color: var(--muted); font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.4px; }
 .stat strong { display: block; font-size: 22px; margin-top: 8px; color: var(--primary-dark); }
 .stat.warn strong { color: var(--warning); }
-​/* ---------- Forms ---------- */
+
+/* ---------- Forms ---------- */
 label { display: block; font-size: 13px; font-weight: 600; color: #3c4a43; margin: 12px 0 4px; }
 input, select, textarea {
-width: 100%; padding: 13px 14px;
-border: 1px solid var(--border); border-radius: 10px;
-background: #fbfdfb; color: var(--text);
-font-size: 15px; outline: none; font-family: inherit;
+  width: 100%; padding: 13px 14px;
+  border: 1px solid var(--border); border-radius: 10px;
+  background: #fbfdfb; color: var(--text);
+  font-size: 15px; outline: none; font-family: inherit;
 }
 input:focus, select:focus, textarea:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(8,122,80,0.10); }
 button {
-background: var(--primary); color: #fff; border: 0;
-padding: 13px 18px; border-radius: 10px;
-font-size: 14px; font-weight: 700; cursor: pointer;
-transition: background 0.15s ease, opacity 0.15s ease;
+  background: var(--primary); color: #fff; border: 0;
+  padding: 13px 18px; border-radius: 10px;
+  font-size: 14px; font-weight: 700; cursor: pointer;
+  transition: background 0.15s ease, opacity 0.15s ease;
 }
 button:active { background: var(--primary-dark); }
 button:disabled { opacity: 0.5; cursor: not-allowed; }
@@ -119,24 +112,26 @@ button:disabled { opacity: 0.5; cursor: not-allowed; }
 .btn-danger { background: var(--danger-bg); color: var(--danger); border: 1px solid #f3c7c2; }
 .btn-small { padding: 8px 12px; font-size: 12px; border-radius: 8px; }
 .btn-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
-​/* ---------- Tables ---------- */
+
+/* ---------- Tables ---------- */
 .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
 table { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 480px; }
 th { text-align: left; color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; padding: 8px 6px; border-bottom: 2px solid var(--border); }
 td { padding: 10px 6px; border-bottom: 1px solid var(--border); vertical-align: middle; }
 tr:last-child td { border-bottom: 0; }
 .low-stock { color: var(--warning); font-weight: 700; }
-​/* ---------- Lists ---------- */
+
+/* ---------- Lists ---------- */
 .list-item {
-background: #fbfdfb; border: 1px solid var(--border); border-radius: 12px;
-padding: 12px 14px; margin-bottom: 10px;
+  background: #fbfdfb; border: 1px solid var(--border); border-radius: 12px;
+  padding: 12px 14px; margin-bottom: 10px;
 }
 .list-item .top { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
 .list-item strong { font-size: 14px; }
 .list-item .amt { font-weight: 700; color: var(--primary-dark); white-space: nowrap; }
 .badge {
-display: inline-block; font-size: 10px; font-weight: 700; letter-spacing: 0.4px;
-padding: 3px 8px; border-radius: 20px; text-transform: uppercase;
+  display: inline-block; font-size: 10px; font-weight: 700; letter-spacing: 0.4px;
+  padding: 3px 8px; border-radius: 20px; text-transform: uppercase;
 }
 .badge.active { background: var(--primary-light); color: var(--primary-dark); }
 .badge.inactive { background: #f1f1f1; color: #888; }
@@ -146,954 +141,1093 @@ padding: 3px 8px; border-radius: 20px; text-transform: uppercase;
 .badge.role-owner { background: #efe6fd; color: #5b2ea6; }
 .badge.role-manager { background: #e8f0fe; color: #1a4fa0; }
 .badge.role-staff { background: #f1f1f1; color: #666; }
-​/* ---------- Bar chart ---------- */
-.chart { display: flex; align-items: flex-end; gap: 8px; height: 140px; padding: 18px 4px 0; }
+
+/* ---------- Bar chart ---------- */
+.chart { display: flex; align-items: flex-end; gap: 8px; height: 120px; padding: 10px 4px 0; }
 .chart .col { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 5px; height: 100%; justify-content: flex-end; }
-.chart .val { font-size: 9px; color: var(--muted); font-weight: 600; }
-.chart .bar { width: 70%; max-width: 34px; background: linear-gradient(180deg, #0aa065, var(--primary)); border-radius: 6px 6px 2px 2px; min-height: 3px; transition: height 0.3s ease; }
-.chart .lbl { font-size: 10px; color: var(--muted); font-weight: 600; }
-​/* ---------- Bottom navigation ---------- */
+.chart .bar { width: 70%; max-width: 34px; background: linear-gradient(180deg, #0aa065, var(--primary)); border-radius: 6px 6px 2px 2px; min-height: 3px; }
+.chart .lbl { font-size: 10px; color: var(--muted); }
+
+/* ---------- Bottom navigation ---------- */
 .bottom-nav {
-position: fixed; bottom: 0; left: 0; right: 0; z-index: 60;
-background: var(--surface); border-top: 1px solid var(--border);
-display: flex; justify-content: space-around;
-padding: 6px 2px calc(6px + env(safe-area-inset-bottom));
-box-shadow: 0 -4px 20px rgba(20,60,40,0.08);
+  position: fixed; bottom: 0; left: 0; right: 0; z-index: 60;
+  background: var(--surface); border-top: 1px solid var(--border);
+  display: flex; justify-content: space-around;
+  padding: 6px 2px calc(6px + env(safe-area-inset-bottom));
+  box-shadow: 0 -4px 20px rgba(20,60,40,0.08);
 }
 .nav-item {
-background: none; border: 0; color: var(--muted);
-font-size: 10px; font-weight: 600; cursor: pointer;
-display: flex; flex-direction: column; align-items: center; gap: 3px;
-padding: 5px 4px; border-radius: 10px; flex: 1; max-width: 76px;
+  background: none; border: 0; color: var(--muted);
+  font-size: 10px; font-weight: 600; cursor: pointer;
+  display: flex; flex-direction: column; align-items: center; gap: 3px;
+  padding: 5px 4px; border-radius: 10px; flex: 1; max-width: 76px;
 }
 .nav-item .ic { font-size: 17px; line-height: 1; }
 .nav-item.active { color: var(--primary); }
 .nav-item.active .ic { transform: translateY(-1px); }
-​/* ---------- Login & Set Password ---------- */
-#loginView, #setPasswordView { max-width: 460px; margin: 36px auto; }
-#loginView h2, #setPasswordView h2 { margin: 0 0 4px; font-size: 22px; }
-​/* ---------- Sale lines ---------- */
+
+/* ---------- Login ---------- */
+#loginView { max-width: 460px; margin: 40px auto; }
+#loginView h2 { margin: 0 0 4px; font-size: 22px; }
+
+/* ---------- Sale lines ---------- */
 .sale-line { display: grid; grid-template-columns: 1fr 78px 78px 36px; gap: 6px; align-items: end; margin-bottom: 8px; }
 .sale-line label { margin: 0 0 3px; font-size: 11px; }
 .sale-line .rm { background: var(--danger-bg); color: var(--danger); border: 1px solid #f3c7c2; padding: 12px 0; font-size: 16px; }
 .total-row { display: flex; justify-content: space-between; align-items: center; padding: 12px 4px; border-top: 2px solid var(--border); margin-top: 10px; font-size: 17px; }
 .total-row strong { color: var(--primary-dark); font-size: 22px; }
-​.msg { margin-top: 10px; font-size: 13px; font-weight: 600; }
-​/* ---------- Live Thermal Receipt (58mm) ---------- */
+
+.msg { margin-top: 10px; }
+
+/* ---------- Live Thermal Receipt (58mm) ---------- */
 .receipt-box {
-font-family: 'Courier New', Courier, monospace;
-background: #fff;
-color: #000;
-max-width: 280px;
-margin: 12px auto;
-padding: 14px;
-border: 1px dashed #666;
-font-size: 12px;
-line-height: 1.45;
-box-shadow: 0 4px 14px rgba(0, 0, 0, 0.06);
+  font-family: 'Courier New', Courier, monospace;
+  background: #fff;
+  color: #000;
+  max-width: 280px;
+  margin: 12px auto;
+  padding: 14px;
+  border: 1px dashed #666;
+  font-size: 12px;
+  line-height: 1.45;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.06);
 }
 .receipt-box h4 {
-text-align: center;
-margin: 0 0 2px;
-font-size: 15px;
-text-transform: uppercase;
-letter-spacing: 0.6px;
+  text-align: center;
+  margin: 0 0 2px;
+  font-size: 15px;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
 }
 .receipt-box .r-center { text-align: center; font-size: 11px; }
 .receipt-box hr { border: 0; border-top: 1px dashed #000; margin: 8px 0; }
 .receipt-box .r-row { display: flex; justify-content: space-between; gap: 6px; }
 .receipt-box .r-total { font-weight: bold; font-size: 14px; }
-​@media (max-width: 420px) {
-.grid { gap: 9px; }
-.stat strong { font-size: 19px; }
-.panel { padding: 15px; }
-.sale-line { grid-template-columns: 1fr 66px 66px 34px; }
+
+@media (max-width: 420px) {
+  .grid { gap: 9px; }
+  .stat strong { font-size: 19px; }
+  .panel { padding: 15px; }
+  .sale-line { grid-template-columns: 1fr 66px 66px 34px; }
 }
-​@media print {
-@page { size: 58mm auto; margin: 0; }
-body * { visibility: hidden; }
-#printArea, #printArea * { visibility: visible; }
-#printArea {
-position: absolute;
-left: 0;
-top: 0;
-width: 58mm;
-padding: 4px;
-}
-.receipt-box { border: none; box-shadow: none; max-width: 100%; margin: 0; padding: 2px; }
-.bottom-nav, .app-header { display: none !important; }
+
+@media print {
+  body * { visibility: hidden; }
+  body.printing-receipt #receiptPrintArea,
+  body.printing-receipt #receiptPrintArea * { visibility: visible; }
+  body.printing-receipt #receiptPrintArea {
+    position: absolute; left: 0; top: 0; width: 58mm; padding: 4px;
+  }
+  body.printing-receipt .receipt-box { border: none; box-shadow: none; max-width: 100%; margin: 0; padding: 2px; }
+  body:not(.printing-receipt) #printArea,
+  body:not(.printing-receipt) #printArea * { visibility: visible; }
+  body:not(.printing-receipt) #printArea { position: absolute; left: 0; top: 0; width: 100%; padding: 20px; }
+  .bottom-nav, .app-header { display: none !important; }
 }
 </style>
 </head>
 <body>
-​<!-- ================= HEADER ================= -->
+
+<!-- ================= HEADER ================= -->
 <header class="app-header hidden" id="appHeader">
-<div class="row">
-<div>
-<h1>Iya Ibeji Store</h1>
-<p class="sub">Store Management System</p>
-</div>
-<div class="header-actions">
-<div class="header-user">
-<strong id="headerName">—</strong>
-<span class="role-pill" id="headerRole">—</span>
-</div>
-<button class="btn-logout" id="logoutBtn" type="button">Log out</button>
-</div>
-</div>
+  <div class="row">
+    <div>
+      <h1>Iya Ibeji Store</h1>
+      <p class="sub">Store Management System</p>
+    </div>
+    <div class="header-user">
+      <strong id="headerName">—</strong>
+      <span id="headerRole">—</span>
+      <button class="btn-logout" id="logoutBtn">Log out</button>
+    </div>
+  </div>
 </header>
-​<main>
-<!-- ================= SET PASSWORD (invite / reset links) ================= -->
-<section id="setPasswordView" class="panel hidden">
-<h2>Set Your Password</h2>
-<p class="muted">Choose a password you will use to sign in.</p>
-<form id="setPasswordForm">
-<label for="newPassword">New password</label>
-<input id="newPassword" type="password" minlength="6" autocomplete="new-password" required>
-<label for="confirmPassword">Confirm password</label>
-<input id="confirmPassword" type="password" minlength="6" autocomplete="new-password" required>
-<button class="btn-block" id="setPasswordBtn" type="submit">Save Password</button>
-</form>
-<div class="btn-row">
-<button class="btn-secondary btn-small" id="backToLoginFromResetBtn" type="button">Back to Sign In</button>
-</div>
-<p id="setPasswordMessage" class="msg"></p>
-</section>
-​<!-- ================= LOGIN ================= -->
+
+<main>
+<!-- ================= LOGIN ================= -->
 <section id="loginView" class="panel">
-<h2>Welcome Back</h2>
-<p class="muted">Sign in to manage your store.</p>
-<form id="loginForm">
-<label for="email">Email address</label>
-<input id="email" type="email" placeholder="Enter your email" autocomplete="email" required>
-<label for="password">Password</label>
-<input id="password" type="password" placeholder="Enter your password" autocomplete="current-password" required>
-<button class="btn-block" id="loginButton" type="submit">Sign In</button>
-</form>
-<div class="btn-row">
-<button class="btn-secondary btn-small" id="openSetPasswordBtn" type="button">Set / Reset Password</button>
-</div>
-<p id="message" class="error-text"></p>
+  <h2>Welcome Back</h2>
+  <p class="muted">Sign in to manage your store.</p>
+  <form id="loginForm">
+    <label for="email">Email address</label>
+    <input id="email" type="email" placeholder="Enter your email" autocomplete="email" required>
+    <label for="password">Password</label>
+    <input id="password" type="password" placeholder="Enter your password" autocomplete="current-password" required>
+    <button class="btn-block" id="loginButton" type="submit">Sign In</button>
+  </form>
+  <p id="message" class="error-text"></p>
 </section>
-​<!-- ================= APP ================= -->
+
+<!-- ================= APP ================= -->
 <div id="app" class="hidden">
-​<!-- ======== DASHBOARD ======== -->
-<section class="page active" id="page-dashboard">
-<h2 class="section-title">Dashboard</h2>
-<div class="grid">
-<div class="stat"><small>Total Sales</small><strong id="salesTotal">₦0</strong></div>
-<div class="stat"><small>Total Expenses</small><strong id="expenseTotal">₦0</strong></div>
-<div class="stat"><small>Products</small><strong id="productTotal">0</strong></div>
-<div class="stat warn"><small>Stock Bottles</small><strong id="stockTotal">0</strong></div>
-</div>
-​<div class="panel">
-<h3>Sales — Last 7 Days</h3>
-<div class="chart" id="salesChart"></div>
-</div>
-​<div class="panel" id="lowStockPanel">
-<h3>Low Stock Alerts</h3>
-<div id="lowStockList"><p class="muted">Loading...</p></div>
-</div>
-​<div class="panel">
-<h3>Recent Transactions</h3>
-<div id="recentSales"><p class="muted">Loading...</p></div>
-</div>
-</section>
-​<!-- ======== PRODUCTS ======== -->
-<section class="page" id="page-products">
-<h2 class="section-title">Products</h2>
-​<div class="panel" id="productFormPanel">
-<h3 id="productFormTitle">Add New Product</h3>
-<form id="productForm">
-<input type="hidden" id="editProductId">
-<label for="productName">Product name</label>
-<input id="productName" type="text" placeholder="e.g. Sprite Plastic 50cl" required>
-​<label for="packageSize">Packaging (bottles per pack/crate)</label>
-<input id="packageSize" type="number" min="1" step="1" placeholder="e.g. 12 or 24" required>
-<p class="muted">Examples: 12 for a pack/dozen, 24 for a crate. Any number works.</p>
-​<label for="costPrice">Cost price per bottle (₦)</label>
-<input id="costPrice" type="number" min="0" step="0.01" required>
-​<label for="sellingPrice">Selling price per bottle (₦)</label>
-<input id="sellingPrice" type="number" min="0" step="0.01" required>
-​<div id="openingStockWrap">
-<label for="openingStock">Opening stock (bottles)</label>
-<input id="openingStock" type="number" min="0" step="1" value="0">
-</div>
-​<button class="btn-block" type="submit" id="productSubmitBtn">Add Product</button>
-<div class="btn-row hidden" id="editCancelRow">
-<button class="btn-secondary btn-small" type="button" id="cancelEditBtn">Cancel Edit</button>
-</div>
-</form>
-<p id="productMessage" class="msg"></p>
-</div>
-​<div class="panel">
-<h3>All Products</h3>
-<div id="productList"><p class="muted">Loading products...</p></div>
-</div>
-</section>
-​<!-- ======== SALES ======== -->
-<section class="page" id="page-sales">
-<h2 class="section-title">Record a Sale</h2>
-<div class="panel">
-<h3>New Sale</h3>
-<div id="saleLines"></div>
-<button class="btn-secondary btn-small" type="button" id="addSaleLineBtn">+ Add item</button>
-<div class="total-row"><span>Total</span><strong id="saleTotal">₦0</strong></div>
-<label for="paymentMethod">Payment method</label>
-<select id="paymentMethod">
-<option value="cash">Cash</option>
-<option value="transfer">Transfer</option>
-</select>
-<button class="btn-block" id="saveSaleBtn" type="button">Save Sale</button>
-<p id="saleMessage" class="msg"></p>
-</div>
-​<div class="panel hidden" id="liveReceiptPanel">
-<h3>Live Thermal Receipt (58mm)</h3>
-<div id="printArea"></div>
-<div class="btn-row" style="justify-content:center;">
-<button class="btn-small" type="button" id="printReceiptBtn">Print Receipt</button>
-<button class="btn-secondary btn-small" type="button" id="whatsappReceiptBtn">Send via WhatsApp</button>
-<button class="btn-secondary btn-small" type="button" id="copyReceiptBtn">Copy Text</button>
-</div>
-<p id="receiptMessage" class="msg" style="text-align:center;"></p>
-</div>
-​<div class="panel">
-<h3>Today's Sales</h3>
-<div id="todaySales"><p class="muted">Loading...</p></div>
-</div>
-</section>
-​<!-- ======== EXPENSES ======== -->
-<section class="page" id="page-expenses">
-<h2 class="section-title">Expenses</h2>
-<div class="panel" id="expenseFormPanel">
-<h3>Record an Expense</h3>
-<form id="expenseForm">
-<label for="expenseDesc">Description</label>
-<input id="expenseDesc" type="text" placeholder="e.g. Shop rent, transport, electricity" required>
-<label for="expenseAmount">Amount (₦)</label>
-<input id="expenseAmount" type="number" min="0" step="0.01" required>
-<button class="btn-block" type="submit" id="saveExpenseBtn">Save Expense</button>
-</form>
-<p id="expenseMessage" class="msg"></p>
-</div>
-<div class="panel">
-<h3>Recent Expenses</h3>
-<div id="expenseList"><p class="muted">Loading...</p></div>
-</div>
-</section>
-​<!-- ======== STOCK ======== -->
-<section class="page" id="page-stock">
-<h2 class="section-title">Inventory & Stock</h2>
-<div class="panel">
-<h3>Current Stock</h3>
-<div class="table-wrap">
-<table id="inventoryTable">
-<thead><tr><th>Product</th><th>Pack</th><th>Stock (bottles)</th><th>Stock (packs)</th></tr></thead>
-<tbody></tbody>
-</table>
-</div>
-</div>
-<div class="panel" id="stockFormPanel">
-<h3>Stock Purchase / Correction</h3>
-<form id="stockForm">
-<label for="stockProductSelect">Product</label>
-<select id="stockProductSelect" required></select>
-<label for="stockType">Type</label>
-<select id="stockType">
-<option value="purchase">Purchase / Restock (+)</option>
-<option value="correction">Correction / Damage (-)</option>
-</select>
-<label for="stockQty">Quantity (bottles)</label>
-<input id="stockQty" type="number" min="1" step="1" required>
-<label for="stockNote">Note (optional)</label>
-<input id="stockNote" type="text" placeholder="e.g. Restock from supplier">
-<button class="btn-block" type="submit" id="saveStockBtn">Apply Adjustment</button>
-</form>
-<p id="stockMessage" class="msg"></p>
-</div>
-<div class="panel">
-<h3>Stock Movement History</h3>
-<div id="stockLogs"><p class="muted">Loading...</p></div>
-</div>
-</section>
-​<!-- ======== STAFF ======== -->
-<section class="page" id="page-staff">
-<h2 class="section-title">Staff</h2>
-<div class="panel">
-<h3>Team Members</h3>
-<div id="staffList"><p class="muted">Loading...</p></div>
-</div>
-<div class="panel" id="staffNotePanel">
-<h3>How to Add a New Staff Member</h3>
-<p class="muted">1. In Supabase, go to Authentication → Users → <strong>Add user</strong>.
 
-2. Their profile row is created in <code>profiles</code> with a role (<code>owner</code>, <code>manager</code>, or <code>staff</code>).
+  <!-- ======== DASHBOARD ======== -->
+  <section class="page active" id="page-dashboard">
+    <h2 class="section-title">Dashboard</h2>
+    <div class="grid">
+      <div class="stat"><small>Total Sales</small><strong id="salesTotal">₦0</strong></div>
+      <div class="stat"><small>Total Expenses</small><strong id="expenseTotal">₦0</strong></div>
+      <div class="stat"><small>Products</small><strong id="productTotal">0</strong></div>
+      <div class="stat"><small>Stock Bottles</small><strong id="stockTotal">0</strong></div>
+    </div>
 
-3. Owners can update roles directly from the Team Members list.</p>
-</div>
-</section>
-​<!-- ======== REPORTS ======== -->
-<section class="page" id="page-reports">
-<h2 class="section-title">Reports</h2>
-<div class="panel">
-<h3>Business Report</h3>
-<label for="reportFrom">From date</label>
-<input id="reportFrom" type="date">
-<label for="reportTo">To date</label>
-<input id="reportTo" type="date">
-<div class="btn-row">
-<button class="btn-small" id="generateReportBtn" type="button">Generate Report</button>
-<button class="btn-secondary btn-small hidden" id="printReportBtn" type="button">Print</button>
-<button class="btn-secondary btn-small hidden" id="exportReportBtn" type="button">Export CSV</button>
-</div>
-<p id="reportMessage" class="msg"></p>
-</div>
-<div id="reportOutput"></div>
-</section>
+    <div class="panel">
+      <h3>Sales — Last 7 Days</h3>
+      <div class="chart" id="salesChart"></div>
+    </div>
+
+    <div class="panel" id="lowStockPanel">
+      <h3>Low Stock Alerts</h3>
+      <div id="lowStockList"><p class="muted">Loading...</p></div>
+    </div>
+
+    <div class="panel">
+      <h3>Recent Transactions</h3>
+      <div id="recentSales"><p class="muted">Loading...</p></div>
+    </div>
+  </section>
+
+  <!-- ======== PRODUCTS ======== -->
+  <section class="page" id="page-products">
+    <h2 class="section-title">Products</h2>
+
+    <div class="panel" id="productFormPanel">
+      <h3 id="productFormTitle">Add New Product</h3>
+      <form id="productForm">
+        <input type="hidden" id="editProductId">
+        <label for="productName">Product name</label>
+        <input id="productName" type="text" placeholder="e.g. Sprite Plastic 50cl" required>
+
+        <label for="packageSize">Packaging (bottles per pack/crate)</label>
+        <input id="packageSize" type="number" min="1" step="1" placeholder="e.g. 10 or 24" required>
+        <p class="muted">Examples: 10 for a pack of 10, 24 for a crate, 12 for a dozen. Any number works.</p>
+
+        <label for="costPrice">Cost price per bottle (₦)</label>
+        <input id="costPrice" type="number" min="0" step="0.01" required>
+
+        <label for="sellingPrice">Selling price per bottle (₦)</label>
+        <input id="sellingPrice" type="number" min="0" step="0.01" required>
+
+        <div id="openingStockWrap">
+          <label for="openingStock">Opening stock (bottles)</label>
+          <input id="openingStock" type="number" min="0" step="1" required>
+        </div>
+
+        <button class="btn-block" type="submit" id="productSubmitBtn">Add Product</button>
+        <div class="btn-row hidden" id="editCancelRow">
+          <button class="btn-secondary btn-small" type="button" id="cancelEditBtn">Cancel Edit</button>
+        </div>
+      </form>
+      <p id="productMessage" class="msg"></p>
+    </div>
+
+    <div class="panel">
+      <h3>All Products</h3>
+      <div id="productList"><p class="muted">Loading products...</p></div>
+    </div>
+  </section>
+
+  <!-- ======== SALES ======== -->
+  <section class="page" id="page-sales">
+    <h2 class="section-title">Record a Sale</h2>
+    <div class="panel">
+      <h3>New Sale</h3>
+      <div id="saleLines"></div>
+      <button class="btn-secondary btn-small" type="button" id="addSaleLineBtn">+ Add item</button>
+      <div class="total-row"><span>Total</span><strong id="saleTotal">₦0</strong></div>
+      <label for="paymentMethod">Payment method</label>
+      <select id="paymentMethod">
+        <option value="cash">Cash</option>
+        <option value="transfer">Transfer</option>
+      </select>
+      <button class="btn-block" id="saveSaleBtn" type="button">Save Sale</button>
+      <p id="saleMessage" class="msg"></p>
+    </div>
+
+    <!-- Live 58mm Thermal Receipt -->
+    <div class="panel hidden" id="liveReceiptPanel">
+      <h3>Live Receipt (58mm)</h3>
+      <div id="receiptPrintArea"></div>
+      <div class="btn-row" style="justify-content:center;">
+        <button class="btn-small" type="button" id="printReceiptBtn">Print Receipt</button>
+        <button class="btn-secondary btn-small" type="button" id="whatsappReceiptBtn">Send via WhatsApp</button>
+        <button class="btn-secondary btn-small" type="button" id="copyReceiptBtn">Copy Text</button>
+      </div>
+      <p id="receiptMessage" class="msg" style="text-align:center;"></p>
+    </div>
+
+    <div class="panel">
+      <h3>Today's Sales</h3>
+      <div id="todaySales"><p class="muted">Loading...</p></div>
+    </div>
+  </section>
+
+  <!-- ======== PURCHASES ======== -->
+  <section class="page" id="page-purchases">
+    <h2 class="section-title">Purchases</h2>
+    <div class="panel" id="purchaseFormPanel">
+      <h3>Record New Stock Purchase</h3>
+      <label for="purchaseProduct">Product</label>
+      <select id="purchaseProduct"></select>
+      <label for="purchaseQty">Quantity (bottles)</label>
+      <input id="purchaseQty" type="number" min="1" step="1" required>
+      <label for="purchaseCost">Cost per bottle (₦)</label>
+      <input id="purchaseCost" type="number" min="0" step="0.01" required>
+      <label for="purchaseNote">Note (optional)</label>
+      <input id="purchaseNote" type="text" placeholder="e.g. Restock from supplier">
+      <button class="btn-block" id="savePurchaseBtn" type="button">Save Purchase</button>
+      <p id="purchaseMessage" class="msg"></p>
+    </div>
+    <div class="panel">
+      <h3>Recent Purchases</h3>
+      <div id="purchaseList"><p class="muted">Loading...</p></div>
+    </div>
+  </section>
+
+  <!-- ======== EXPENSES ======== -->
+  <section class="page" id="page-expenses">
+    <h2 class="section-title">Expenses</h2>
+    <div class="panel" id="expenseFormPanel">
+      <h3>Record an Expense</h3>
+      <label for="expenseDesc">Description</label>
+      <input id="expenseDesc" type="text" placeholder="e.g. Shop rent, transport, electricity" required>
+      <label for="expenseAmount">Amount (₦)</label>
+      <input id="expenseAmount" type="number" min="0" step="0.01" required>
+      <button class="btn-block" id="saveExpenseBtn" type="button">Save Expense</button>
+      <p id="expenseMessage" class="msg"></p>
+    </div>
+    <div class="panel">
+      <h3>Recent Expenses</h3>
+      <div id="expenseList"><p class="muted">Loading...</p></div>
+    </div>
+  </section>
+
+  <!-- ======== INVENTORY ======== -->
+  <section class="page" id="page-inventory">
+    <h2 class="section-title">Inventory</h2>
+    <div class="panel">
+      <h3>Current Stock</h3>
+      <div class="table-wrap"><table id="inventoryTable">
+        <thead><tr><th>Product</th><th>Pack</th><th>Stock (bottles)</th><th>Stock (packs)</th></tr></thead>
+        <tbody></tbody>
+      </table></div>
+    </div>
+    <div class="panel">
+      <h3>Stock Movement History</h3>
+      <div id="movementList"><p class="muted">Loading...</p></div>
+    </div>
+  </section>
+
+  <!-- ======== STAFF ======== -->
+  <section class="page" id="page-staff">
+    <h2 class="section-title">Staff</h2>
+    <div class="panel">
+      <h3>Team Members</h3>
+      <div id="staffList"><p class="muted">Loading...</p></div>
+    </div>
+    <div class="panel" id="staffNotePanel">
+      <h3>How to Add a New Staff Member</h3>
+      <p class="muted">1. In Supabase, go to Authentication → Users → <strong>Add user</strong>. Enter their email and create a password for them.<br>
+      2. Their profile is created automatically as <strong>staff</strong>.<br>
+      3. Come back to this page to change their role if needed (owner only).</p>
+    </div>
+  </section>
+
+  <!-- ======== REPORTS ======== -->
+  <section class="page" id="page-reports">
+    <h2 class="section-title">Reports</h2>
+    <div class="panel">
+      <h3>Business Report</h3>
+      <label for="reportFrom">From date</label>
+      <input id="reportFrom" type="date">
+      <label for="reportTo">To date</label>
+      <input id="reportTo" type="date">
+      <div class="btn-row">
+        <button class="btn-small" id="generateReportBtn" type="button">Generate Report</button>
+        <button class="btn-secondary btn-small hidden" id="printReportBtn" type="button">Print</button>
+        <button class="btn-secondary btn-small hidden" id="exportReportBtn" type="button">Export CSV</button>
+      </div>
+      <p id="reportMessage" class="msg"></p>
+    </div>
+    <div id="printArea"></div>
+  </section>
 </div>
 </main>
-​<!-- ================= BOTTOM NAV ================= -->
+
+<!-- ================= BOTTOM NAV ================= -->
 <nav class="bottom-nav hidden" id="bottomNav">
-<button class="nav-item active" data-page="dashboard" type="button"><span class="ic">▦</span>Home</button>
-<button class="nav-item" data-page="products" type="button"><span class="ic">▤</span>Products</button>
-<button class="nav-item" data-page="sales" type="button"><span class="ic">₦</span>Sales</button>
-<button class="nav-item" data-page="expenses" type="button"><span class="ic">−</span>Costs</button>
-<button class="nav-item" data-page="stock" type="button"><span class="ic">▥</span>Stock</button>
-<button class="nav-item" data-page="staff" type="button"><span class="ic">☰</span>Staff</button>
-<button class="nav-item" data-page="reports" type="button"><span class="ic">◷</span>Reports</button>
+  <button class="nav-item active" data-page="dashboard"><span class="ic">▦</span>Home</button>
+  <button class="nav-item" data-page="products"><span class="ic">▤</span>Products</button>
+  <button class="nav-item" data-page="sales"><span class="ic">₦</span>Sales</button>
+  <button class="nav-item" data-page="purchases"><span class="ic">＋</span>Buy</button>
+  <button class="nav-item" data-page="expenses"><span class="ic">−</span>Costs</button>
+  <button class="nav-item" data-page="inventory"><span class="ic">▥</span>Stock</button>
+  <button class="nav-item" data-page="staff"><span class="ic">☰</span>Staff</button>
+  <button class="nav-item" data-page="reports"><span class="ic">◷</span>Reports</button>
 </nav>
-​<script type="module">
+
+<script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
-​const SUPABASE_URL = "https://xwbveamshbiuxpcrndtt.supabase.co";
+
+const SUPABASE_URL = "https://xwbveamshbiuxpcrndtt.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_WG86NnfvHYIqeI8BlUw_TA_nvGTBgTR";
-​const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-const isSetupLink = /type=(invite|recovery)/.test(location.hash);
-​let currentUser = null;
+
+const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+/* ================= STATE ================= */
+let currentUser = null;
 let currentProfile = null;
 let allProducts = [];
 let latestReceiptText = '';
-let latestReportRows = [];
-​const money = v => '₦' + Number(v || 0).toLocaleString('en-NG');
+
+const money = v => '₦' + Number(v || 0).toLocaleString('en-NG');
 const qty = v => Number(v || 0).toLocaleString();
-const esc = s => String(s ?? '')
-.replace(/&/g, '&')
-.replace(/</g, '<')
-.replace(/>/g, '>')
-.replace(/"/g, '"')
-.replace(/'/g, ''');
-​const loginView = document.getElementById('loginView');
-const setPasswordView = document.getElementById('setPasswordView');
-const appHeader = document.getElementById('appHeader');
-const appEl = document.getElementById('app');
-const bottomNav = document.getElementById('bottomNav');
-const headerName = document.getElementById('headerName');
-const headerRole = document.getElementById('headerRole');
-const messageEl = document.getElementById('message');
-​function showLoginView() {
-appHeader.classList.add('hidden');
-appEl.classList.add('hidden');
-bottomNav.classList.add('hidden');
-setPasswordView.classList.add('hidden');
-loginView.classList.remove('hidden');
-}
-​function showSetPasswordView() {
-appHeader.classList.add('hidden');
-appEl.classList.add('hidden');
-bottomNav.classList.add('hidden');
-loginView.classList.add('hidden');
-setPasswordView.classList.remove('hidden');
-}
-​function applyRolePermissions(role) {
-const r = (role || 'staff').toLowerCase();
-const canManage = r === 'owner' || r === 'manager';
-document.getElementById('productFormPanel').classList.toggle('hidden', !canManage);
-document.getElementById('stockFormPanel').classList.toggle('hidden', !canManage);
-document.getElementById('staffNotePanel').classList.toggle('hidden', r !== 'owner');
-}
-​function resolveUserDisplay(user, profile) {
-const meta = user?.user_metadata || {};
-const fullName =
-profile?.full_name ||
-profile?.name ||
-meta.full_name ||
-meta.name ||
-(user?.email ? user.email.split('@')[0] : 'User');
-const role = String(profile?.role || meta.role || 'staff').toLowerCase();
-return { fullName, role };
-}
-​async function fetchProfile(user) {
-// Try matching by id first, then fallback to email if schema uses user_id or email
-let { data, error } = await supabase
-.from('profiles')
-.select('*')
-.eq('id', user.id)
-.maybeSingle();
-​if (!data && user.email) {
-const fallback = await supabase
-.from('profiles')
-.select('*')
-.eq('email', user.email)
-.maybeSingle();
-data = fallback.data;
-error = fallback.error;
-}
-​if (error) {
-console.warn('Profile fetch error:', error.message);
-}
-return data || null;
-}
-​async function enterApp(user) {
-currentUser = user;
-currentProfile = await fetchProfile(user);
-​const { fullName, role } = resolveUserDisplay(user, currentProfile);
-headerName.textContent = fullName;
-headerRole.textContent = role.toUpperCase();
-applyRolePermissions(role);
-​loginView.classList.add('hidden');
-setPasswordView.classList.add('hidden');
-appHeader.classList.remove('hidden');
-appEl.classList.remove('hidden');
-bottomNav.classList.remove('hidden');
-​await loadAllData();
-}
-​/* ---------- Navigation ---------- */
-document.querySelectorAll('.nav-item').forEach(btn => {
-btn.addEventListener('click', () => {
-const page = btn.dataset.page;
-document.querySelectorAll('.nav-item').forEach(b => b.classList.toggle('active', b === btn));
-document.querySelectorAll('.page').forEach(p => p.classList.toggle('active', p.id === 'page-' + page));
-});
-});
-​/* ---------- Auth Events ---------- */
-document.getElementById('loginForm').addEventListener('submit', async (e) => {
-e.preventDefault();
-messageEl.textContent = '';
-const btn = document.getElementById('loginButton');
-btn.disabled = true;
-btn.textContent = 'Signing in...';
-​const email = document.getElementById('email').value.trim();
-const password = document.getElementById('password').value;
-​const { data, error } = await supabase.auth.signInWithPassword({ email, password });
-​btn.disabled = false;
-btn.textContent = 'Sign In';
-​if (error) {
-messageEl.textContent = error.message;
-return;
-}
-​await enterApp(data.user);
-});
-​document.getElementById('openSetPasswordBtn').addEventListener('click', showSetPasswordView);
-document.getElementById('backToLoginFromResetBtn').addEventListener('click', showLoginView);
-​document.getElementById('setPasswordForm').addEventListener('submit', async (e) => {
-e.preventDefault();
-const msg = document.getElementById('setPasswordMessage');
-const p1 = document.getElementById('newPassword').value;
-const p2 = document.getElementById('confirmPassword').value;
-if (p1 !== p2) {
-msg.className = 'msg error-text';
-msg.textContent = 'Passwords do not match.';
-return;
-}
-const { error } = await supabase.auth.updateUser({ password: p1 });
-if (error) {
-msg.className = 'msg error-text';
-msg.textContent = error.message;
-return;
-}
-msg.className = 'msg success-text';
-msg.textContent = 'Password updated. You can now sign in.';
-});
-​document.getElementById('logoutBtn').addEventListener('click', async () => {
-await supabase.auth.signOut();
-currentUser = null;
-currentProfile = null;
-showLoginView();
-});
-​supabase.auth.onAuthStateChange(async (event, session) => {
-if (event === 'PASSWORD_RECOVERY') {
-showSetPasswordView();
-return;
-}
-if (session?.user && !currentUser) {
-await enterApp(session.user);
-} else if (!session) {
-currentUser = null;
-currentProfile = null;
-if (!isSetupLink) showLoginView();
-}
-});
-​/* ---------- Data Loading ---------- */
-async function loadAllData() {
-await Promise.all([
-loadProducts(),
-loadSalesAndDashboard(),
-loadExpenses(),
-loadStockLogs(),
-loadStaff()
-]);
-ensureSaleLineExists();
-}
-​async function loadProducts() {
-const { data, error } = await supabase
-.from('products')
-.select('*')
-.order('name', { ascending: true });
-​if (error) {
-document.getElementById('productList').innerHTML = <p class="error-text">${esc(error.message)}</p>;
-return;
-}
-​allProducts = data || [];
-renderProducts();
-renderInventoryTable();
-populateStockSelect();
-refreshSaleLineSelects();
-}
-​function renderProducts() {
-const wrap = document.getElementById('productList');
-if (!allProducts.length) {
-wrap.innerHTML = '<p class="muted">No products yet.</p>';
-return;
-}
-const canManage = ['owner', 'manager'].includes((currentProfile?.role || '').toLowerCase());
-wrap.innerHTML = allProducts.map(p => {
-const stock = Number(p.stock_bottles || 0);
-const pack = Math.max(1, Number(p.package_size || 1));
-const isLow = stock <= pack;
-return <div class="list-item"> <div class="top"> <strong>${esc(p.name)}</strong> <span class="amt">${money(p.selling_price)} / bottle</span> </div> <div class="muted"> Cost: ${money(p.cost_price)} · Pack: ${qty(pack)} · <span class="${isLow ? 'low-stock' : ''}">Stock: ${qty(stock)} bottles</span> </div> ${canManage ?
-<div class="btn-row">
-<button class="btn-secondary btn-small" type="button" data-edit-id="${esc(p.id)}">Edit</button>
-</div>
-: ''} </div>;
-}).join('');
-​wrap.querySelectorAll('[data-edit-id]').forEach(btn => {
-btn.addEventListener('click', () => startEditProduct(btn.dataset.editId));
-});
-}
-​function startEditProduct(id) {
-const p = allProducts.find(x => String(x.id) === String(id));
-if (!p) return;
-document.getElementById('editProductId').value = p.id;
-document.getElementById('productName').value = p.name;
-document.getElementById('packageSize').value = p.package_size || 1;
-document.getElementById('costPrice').value = p.cost_price;
-document.getElementById('sellingPrice').value = p.selling_price;
-document.getElementById('openingStockWrap').classList.add('hidden');
-document.getElementById('productFormTitle').textContent = 'Edit Product';
-document.getElementById('productSubmitBtn').textContent = 'Save Changes';
-document.getElementById('editCancelRow').classList.remove('hidden');
-document.getElementById('productFormPanel').scrollIntoView({ behavior: 'smooth' });
-}
-​function resetProductForm() {
-document.getElementById('productForm').reset();
-document.getElementById('editProductId').value = '';
-document.getElementById('openingStockWrap').classList.remove('hidden');
-document.getElementById('productFormTitle').textContent = 'Add New Product';
-document.getElementById('productSubmitBtn').textContent = 'Add Product';
-document.getElementById('editCancelRow').classList.add('hidden');
-}
-​document.getElementById('cancelEditBtn').addEventListener('click', resetProductForm);
-​document.getElementById('productForm').addEventListener('submit', async (e) => {
-e.preventDefault();
-const msg = document.getElementById('productMessage');
-msg.textContent = '';
-​const id = document.getElementById('editProductId').value;
-const payload = {
-name: document.getElementById('productName').value.trim(),
-package_size: Math.max(1, parseInt(document.getElementById('packageSize').value, 10) || 1),
-cost_price: Number(document.getElementById('costPrice').value || 0),
-selling_price: Number(document.getElementById('sellingPrice').value || 0)
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const canManage = () => currentProfile && ['owner','manager'].includes(currentProfile.role);
+const isOwner = () => currentProfile && currentProfile.role === 'owner';
+const dateLabel = ts => new Date(ts).toLocaleString('en-NG', { day:'numeric', month:'short', hour:'2-digit', minute:'2-digit' });
+const LOW_STOCK = 12;
+
+const $ = id => document.getElementById(id);
+const setMsg = (id, text, ok) => {
+  const el = $(id); el.textContent = text;
+  el.className = 'msg ' + (ok ? 'success-text' : 'error-text');
 };
-​if (id) {
-const { error } = await supabase.from('products').update(payload).eq('id', id);
-if (error) {
-msg.className = 'msg error-text';
-msg.textContent = error.message;
-return;
-}
-msg.className = 'msg success-text';
-msg.textContent = 'Product updated.';
-} else {
-payload.stock_bottles = Math.max(0, parseInt(document.getElementById('openingStock').value, 10) || 0);
-const { error } = await supabase.from('products').insert(payload);
-if (error) {
-msg.className = 'msg error-text';
-msg.textContent = error.message;
-return;
-}
-msg.className = 'msg success-text';
-msg.textContent = 'Product added.';
-}
-​resetProductForm();
-await loadProducts();
-await loadSalesAndDashboard();
+
+/* ================= AUTH ================= */
+$('loginForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const btn = $('loginButton');
+  btn.disabled = true; btn.textContent = 'Signing in...';
+  $('message').textContent = '';
+  const { data, error } = await supabase.auth.signInWithPassword({
+    email: $('email').value.trim(),
+    password: $('password').value
+  });
+  btn.disabled = false; btn.textContent = 'Sign In';
+  if (error) { $('message').textContent = 'Login failed: ' + error.message; return; }
+  if (data.user) await enterApp(data.user);
 });
-​function renderInventoryTable() {
-const tbody = document.querySelector('#inventoryTable tbody');
-if (!allProducts.length) {
-tbody.innerHTML = '<tr><td colspan="4" class="muted">No products</td></tr>';
-return;
+
+$('logoutBtn').addEventListener('click', async () => {
+  await supabase.auth.signOut();
+  currentUser = null; currentProfile = null; allProducts = []; latestReceiptText = '';
+  $('app').classList.add('hidden');
+  $('appHeader').classList.add('hidden');
+  $('bottomNav').classList.add('hidden');
+  $('loginView').classList.remove('hidden');
+  $('password').value = '';
+});
+
+async function enterApp(user) {
+  currentUser = user;
+  const { data: profile, error } = await supabase
+    .from('profiles').select('full_name, role').eq('id', user.id).maybeSingle();
+
+  if (error || !profile) {
+    $('message').textContent = 'Your profile could not be loaded. Ask the administrator to check your account.';
+    await supabase.auth.signOut();
+    return;
+  }
+
+  currentProfile = profile;
+  $('headerName').textContent = profile.full_name || 'Member';
+  $('headerRole').textContent = (profile.role || '').toUpperCase();
+
+  $('loginView').classList.add('hidden');
+  $('app').classList.remove('hidden');
+  $('appHeader').classList.remove('hidden');
+  $('bottomNav').classList.remove('hidden');
+
+  applyPermissions();
+  await loadProducts();
+  if (!$('saleLines').children.length) addSaleLine();
+  await refreshAll();
+  go('dashboard');
 }
-tbody.innerHTML = allProducts.map(p => {
-const bottles = Number(p.stock_bottles || 0);
-const pack = Math.max(1, Number(p.package_size || 1));
-const packs = (bottles / pack).toFixed(1);
-return <tr> <td>${esc(p.name)}</td> <td>${qty(pack)}</td> <td class="${bottles <= pack ? 'low-stock' : ''}">${qty(bottles)}</td> <td>${esc(packs)}</td> </tr>;
-}).join('');
+
+function applyPermissions() {
+  const mgr = canManage();
+  $('productFormPanel').style.display = mgr ? '' : 'none';
+  $('page-purchases').querySelectorAll('#purchaseFormPanel')[0].style.display = mgr ? '' : 'none';
+  $('expenseFormPanel').style.display = mgr ? '' : 'none';
+  $('staffNotePanel').style.display = isOwner() ? '' : 'none';
+  document.querySelector('[data-page="purchases"]').style.display = mgr ? '' : 'none';
 }
-​function populateStockSelect() {
-const sel = document.getElementById('stockProductSelect');
-sel.innerHTML = allProducts.map(p =>
-<option value="${esc(p.id)}">${esc(p.name)} (${qty(p.stock_bottles || 0)} bottles)</option>
-).join('');
+
+/* ================= NAVIGATION ================= */
+function go(page) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  $('page-' + page).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(b =>
+    b.classList.toggle('active', b.dataset.page === page));
+  window.scrollTo({ top: 0 });
+  const loaders = {
+    dashboard: loadDashboard, products: renderProductList,
+    sales: () => { populateProductSelects(); renderSaleTotal(); loadTodaySales(); },
+    purchases: () => { populateProductSelects(); loadPurchases(); },
+    expenses: loadExpenses, inventory: loadInventory, staff: loadStaff,
+    reports: initReportDates
+  };
+  (loaders[page] || (() => {}))();
 }
-​/* ---------- Sales & Live Receipt ---------- */
-function ensureSaleLineExists() {
-const wrap = document.getElementById('saleLines');
-if (!wrap.children.length) addSaleLine();
+document.querySelectorAll('.nav-item').forEach(b =>
+  b.addEventListener('click', () => go(b.dataset.page)));
+
+async function refreshAll() {
+  await loadProducts();
+  await Promise.all([loadDashboard(), loadTodaySales(), loadPurchases(),
+    loadExpenses(), loadInventory(), loadStaff()]);
 }
-​function addSaleLine() {
-const wrap = document.getElementById('saleLines');
-const row = document.createElement('div');
-row.className = 'sale-line';
-row.innerHTML = <div> <label>Item</label> <select class="s-prod">${allProducts.map(p =><option value="${esc(p.id)}" data-price="${esc(p.selling_price)}">${esc(p.name)}</option>).join('')}</select> </div> <div> <label>Qty</label> <input type="number" class="s-qty" min="1" step="1" value="1"> </div> <div> <label>Price</label> <input type="number" class="s-price" min="0" step="0.01" value="0"> </div> <button type="button" class="rm" title="Remove">×</button>;
-const prodSel = row.querySelector('.s-prod');
-const priceInp = row.querySelector('.s-price');
-const qtyInp = row.querySelector('.s-qty');
-​const syncPrice = () => {
-const opt = prodSel.selectedOptions[0];
-priceInp.value = opt ? (opt.dataset.price || 0) : 0;
-recalcSaleTotal();
+
+/* ================= PRODUCTS ================= */
+async function loadProducts() {
+  const { data, error } = await supabase
+    .from('products')
+    .select('id, name, category, crate_size, cost_per_bottle, selling_price_per_bottle, stock_bottles, active')
+    .order('name');
+  if (error) { allProducts = []; return; }
+  allProducts = data || [];
+}
+
+function renderProductList() {
+  const box = $('productList');
+  if (!allProducts.length) { box.innerHTML = '<p class="muted">No products added yet.</p>'; return; }
+  box.innerHTML = allProducts.map(p => `
+    <div class="list-item">
+      <div class="top">
+        <strong>${esc(p.name)}</strong>
+        <span class="badge ${p.active ? 'active' : 'inactive'}">${p.active ? 'Active' : 'Off'}</span>
+      </div>
+      <p class="muted" style="margin:6px 0">Pack: ${qty(p.crate_size)} bottles ·
+        Cost: ${money(p.cost_per_bottle)} · Sell: ${money(p.selling_price_per_bottle)} ·
+        Stock: <span class="${p.stock_bottles < LOW_STOCK ? 'low-stock' : ''}">${qty(p.stock_bottles)} bottles</span></p>
+      ${canManage() ? `
+      <div class="btn-row">
+        <button class="btn-secondary btn-small" onclick="window.__editProduct(${p.id})">Edit</button>
+        <button class="btn-secondary btn-small" onclick="window.__toggleProduct(${p.id}, ${!p.active})">${p.active ? 'Deactivate' : 'Activate'}</button>
+      </div>` : ''}
+    </div>`).join('');
+}
+
+$('productForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const msg = $('productMessage');
+  const btn = $('productSubmitBtn');
+  const editId = $('editProductId').value;
+
+  const rec = {
+    name: $('productName').value.trim(),
+    crate_size: Number($('packageSize').value),
+    cost_per_bottle: Number($('costPrice').value),
+    selling_price_per_bottle: Number($('sellingPrice').value),
+  };
+
+  if (!rec.name || rec.crate_size < 1) {
+    setMsg('productMessage', 'Enter a valid name and pack size.', false); return;
+  }
+
+  btn.disabled = true; msg.textContent = 'Saving...'; msg.className = 'msg muted';
+
+  let error;
+  if (editId) {
+    ({ error } = await supabase.from('products').update(rec).eq('id', editId));
+  } else {
+    rec.stock_bottles = Number($('openingStock').value) || 0;
+    rec.active = true;
+    ({ error } = await supabase.from('products').insert([rec]));
+  }
+  btn.disabled = false;
+
+  if (error) { setMsg('productMessage', 'Could not save: ' + error.message, false); return; }
+
+  setMsg('productMessage', editId ? 'Product updated.' : 'Product saved.', true);
+  resetProductForm();
+  await refreshAll();
+  renderProductList();
+});
+
+window.__editProduct = id => {
+  const p = allProducts.find(x => x.id === id);
+  if (!p) return;
+  $('editProductId').value = p.id;
+  $('productName').value = p.name;
+  $('packageSize').value = p.crate_size;
+  $('costPrice').value = p.cost_per_bottle;
+  $('sellingPrice').value = p.selling_price_per_bottle;
+  $('openingStockWrap').style.display = 'none';
+  $('productFormTitle').textContent = 'Edit: ' + p.name;
+  $('productSubmitBtn').textContent = 'Save Changes';
+  $('editCancelRow').classList.remove('hidden');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
 };
-​prodSel.addEventListener('change', syncPrice);
-qtyInp.addEventListener('input', recalcSaleTotal);
-priceInp.addEventListener('input', recalcSaleTotal);
-row.querySelector('.rm').addEventListener('click', () => {
-row.remove();
-recalcSaleTotal();
-});
-​wrap.appendChild(row);
-syncPrice();
+
+function resetProductForm() {
+  $('productForm').reset();
+  $('editProductId').value = '';
+  $('openingStockWrap').style.display = '';
+  $('productFormTitle').textContent = 'Add New Product';
+  $('productSubmitBtn').textContent = 'Add Product';
+  $('editCancelRow').classList.add('hidden');
 }
-​function refreshSaleLineSelects() {
-document.querySelectorAll('#saleLines .sale-line').forEach(row => {
-const sel = row.querySelector('.s-prod');
-const prev = sel.value;
-sel.innerHTML = allProducts.map(p =>
-<option value="${esc(p.id)}" data-price="${esc(p.selling_price)}">${esc(p.name)}</option>
-).join('');
-if (prev && allProducts.some(p => String(p.id) === String(prev))) {
-sel.value = prev;
-}
-});
-recalcSaleTotal();
-}
-​function getSaleLines() {
-return Array.from(document.querySelectorAll('#saleLines .sale-line')).map(row => {
-const prodId = row.querySelector('.s-prod').value;
-const prod = allProducts.find(p => String(p.id) === String(prodId));
-const q = Math.max(1, parseInt(row.querySelector('.s-qty').value, 10) || 1);
-const price = Number(row.querySelector('.s-price').value || 0);
-return {
-product_id: prodId,
-name: prod ? prod.name : 'Item',
-qty: q,
-price,
-subtotal: q * price
+$('cancelEditBtn').addEventListener('click', resetProductForm);
+
+window.__toggleProduct = async (id, makeActive) => {
+  const { error } = await supabase.from('products').update({ active: makeActive }).eq('id', id);
+  if (error) { alert('Could not update product: ' + error.message); return; }
+  await refreshAll(); renderProductList();
 };
+
+/* ================= DASHBOARD ================= */
+async function loadDashboard() {
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+
+  const [sales, expenses, products, recent] = await Promise.all([
+    supabase.from('sales').select('total_amount, created_at'),
+    supabase.from('expenses').select('amount'),
+    supabase.from('products').select('stock_bottles, active'),
+    supabase.from('sales').select('id, total_amount, payment_method, created_at').order('created_at', { ascending: false }).limit(6)
+  ]);
+
+  if (products.data) {
+    $('productTotal').textContent = products.data.length;
+    $('stockTotal').textContent = qty(products.data.reduce((s, p) => s + Number(p.stock_bottles || 0), 0));
+  }
+  $('salesTotal').textContent = money((sales.data || []).reduce((s, i) => s + Number(i.total_amount || 0), 0));
+  $('expenseTotal').textContent = money((expenses.data || []).reduce((s, i) => s + Number(i.amount || 0), 0));
+
+  const days = [...Array(7)].map((_, i) => {
+    const d = new Date(today); d.setDate(d.getDate() - (6 - i));
+    return { d, sum: 0 };
+  });
+  (sales.data || []).forEach(s => {
+    const t = new Date(s.created_at);
+    const slot = days.find(x => x.d.toDateString() === t.toDateString());
+    if (slot) slot.sum += Number(s.total_amount || 0);
+  });
+  const max = Math.max(...days.map(x => x.sum), 1);
+  $('salesChart').innerHTML = days.map(x => `
+    <div class="col">
+      <div class="bar" style="height:${Math.round(x.sum / max * 100)}%"></div>
+      <span class="lbl">${x.d.toLocaleDateString('en-NG', { weekday: 'narrow' })}</span>
+    </div>`).join('');
+
+  const low = allProducts.filter(p => p.active && p.stock_bottles < LOW_STOCK);
+  $('lowStockList').innerHTML = low.length
+    ? low.map(p => `<div class="list-item"><div class="top"><strong>${esc(p.name)}</strong><span class="low-stock">${qty(p.stock_bottles)} bottles left</span></div></div>`).join('')
+    : '<p class="muted">All products have good stock levels.</p>';
+
+  $('recentSales').innerHTML = (recent.data || []).length
+    ? recent.data.map(s => `
+      <div class="list-item">
+        <div class="top"><strong>Sale #${s.id}</strong><span class="amt">${money(s.total_amount)}</span></div>
+        <p class="muted" style="margin:4px 0 0">${dateLabel(s.created_at)} · ${esc(s.payment_method || '')}</p>
+      </div>`).join('')
+    : '<p class="muted">No sales recorded yet.</p>';
+}
+
+/* ================= SALES & LIVE RECEIPT ================= */
+function activeProducts() { return allProducts.filter(p => p.active); }
+
+function populateProductSelects() {
+  const opts = activeProducts().map(p =>
+    `<option value="${p.id}">${esc(p.name)} (stock: ${p.stock_bottles})</option>`).join('');
+  $('purchaseProduct').innerHTML = opts || '<option value="">No products</option>';
+  document.querySelectorAll('.sale-product').forEach(sel => {
+    const prev = sel.value;
+    sel.innerHTML = opts;
+    if (prev && activeProducts().some(p => String(p.id) === String(prev))) sel.value = prev;
+  });
+}
+
+function addSaleLine() {
+  const div = document.createElement('div');
+  div.className = 'sale-line';
+  div.innerHTML = `
+    <div><label>Product</label><select class="sale-product"></select></div>
+    <div><label>Qty</label><input class="sale-qty" type="number" min="1" step="1" value="1"></div>
+    <div><label>Price ₦</label><input class="sale-price" type="number" min="0" step="0.01"></div>
+    <button class="rm" type="button" title="Remove">×</button>`;
+  const sel = div.querySelector('.sale-product');
+  const price = div.querySelector('.sale-price');
+  const upd = () => {
+    const p = allProducts.find(x => x.id === Number(sel.value));
+    if (p) price.value = p.selling_price_per_bottle;
+    renderSaleTotal();
+  };
+  sel.addEventListener('change', upd);
+  div.querySelector('.sale-qty').addEventListener('input', renderSaleTotal);
+  price.addEventListener('input', renderSaleTotal);
+  div.querySelector('.rm').addEventListener('click', () => {
+    if (document.querySelectorAll('.sale-line').length > 1) div.remove();
+    renderSaleTotal();
+  });
+  $('saleLines').appendChild(div);
+  populateProductSelects();
+  upd();
+}
+$('addSaleLineBtn').addEventListener('click', addSaleLine);
+
+function saleLinesData() {
+  return [...document.querySelectorAll('.sale-line')].map(row => ({
+    product_id: Number(row.querySelector('.sale-product').value),
+    quantity_bottles: Number(row.querySelector('.sale-qty').value),
+    unit_price: Number(row.querySelector('.sale-price').value)
+  })).filter(l => l.product_id && l.quantity_bottles > 0 && l.unit_price >= 0);
+}
+
+function renderSaleTotal() {
+  $('saleTotal').textContent = money(
+    saleLinesData().reduce((s, l) => s + l.quantity_bottles * l.unit_price, 0));
+}
+
+function showLiveReceipt({ saleId, items, total, paymentMethod, timestamp }) {
+  const dt = timestamp ? new Date(timestamp) : new Date();
+  const dateStr = dt.toLocaleDateString('en-NG') + ' ' + dt.toLocaleTimeString('en-NG', { hour: '2-digit', minute: '2-digit' });
+  const ref = `II-${saleId}`;
+
+  const rowsHtml = items.map(it => {
+    const sub = Number(it.subtotal ?? (it.quantity_bottles * it.unit_price));
+    return `
+      <div class="r-row">
+        <span>${esc(it.name)} x${qty(it.quantity_bottles)}</span>
+        <span>${money(sub)}</span>
+      </div>
+    `;
+  }).join('');
+
+  $('receiptPrintArea').innerHTML = `
+    <div class="receipt-box">
+      <h4>Iya Ibeji Store</h4>
+      <div class="r-center">Thank you for your patronage!</div>
+      <div class="r-center">${esc(dateStr)}</div>
+      <div class="r-center">Receipt: ${esc(ref)}</div>
+      <hr>
+      ${rowsHtml}
+      <hr>
+      <div class="r-row r-total"><span>TOTAL</span><span>${money(total)}</span></div>
+      <div class="r-row"><span>Payment</span><span>${esc(String(paymentMethod || 'cash').toUpperCase())}</span></div>
+      <hr>
+      <div class="r-center">Goods bought in good condition<br>are not returnable.</div>
+    </div>
+  `;
+
+  latestReceiptText =
+    `*IYA IBEJI STORE RECEIPT*\n` +
+    `Ref: ${ref}\n` +
+    `Date: ${dateStr}\n` +
+    `----------------\n` +
+    items.map(it => {
+      const sub = Number(it.subtotal ?? (it.quantity_bottles * it.unit_price));
+      return `• ${it.name} x${it.quantity_bottles} = ${money(sub)}`;
+    }).join('\n') +
+    `\n----------------\n` +
+    `*TOTAL: ${money(total)}*\n` +
+    `Paid via: ${String(paymentMethod || 'cash').toUpperCase()}\n\n` +
+    `Thank you for shopping with us!`;
+
+  $('receiptMessage').textContent = '';
+  $('liveReceiptPanel').classList.remove('hidden');
+}
+
+$('printReceiptBtn').addEventListener('click', () => {
+  document.body.classList.add('printing-receipt');
+  window.print();
+  setTimeout(() => document.body.classList.remove('printing-receipt'), 300);
 });
-}
-​function recalcSaleTotal() {
-const total = getSaleLines().reduce((sum, l) => sum + l.subtotal, 0);
-document.getElementById('saleTotal').textContent = money(total);
-}
-​document.getElementById('addSaleLineBtn').addEventListener('click', addSaleLine);
-​document.getElementById('saveSaleBtn').addEventListener('click', async () => {
-const msg = document.getElementById('saleMessage');
-msg.textContent = '';
-const items = getSaleLines();
-if (!items.length) {
-msg.className = 'msg error-text';
-msg.textContent = 'Add at least one item.';
-return;
-}
-​const total = items.reduce((s, i) => s + i.subtotal, 0);
-const paymentMethod = document.getElementById('paymentMethod').value;
-​const { data: sale, error } = await supabase
-.from('sales')
-.insert({
-total_amount: total,
-payment_method: paymentMethod,
-created_by: currentUser.id
-})
-.select()
-.single();
-​if (error) {
-msg.className = 'msg error-text';
-msg.textContent = error.message;
-return;
-}
-​for (const item of items) {
-const prod = allProducts.find(p => String(p.id) === String(item.product_id));
-if (prod) {
-const nextStock = Math.max(0, Number(prod.stock_bottles || 0) - item.qty);
-await supabase.from('products').update({ stock_bottles: nextStock }).eq('id', prod.id);
-await supabase.from('stock_movements').insert({
-product_id: prod.id,
-type: 'sale',
-quantity: -item.qty,
-note: Sale #${sale.id}
+
+$('whatsappReceiptBtn').addEventListener('click', () => {
+  if (!latestReceiptText) return;
+  window.open(`https://wa.me/?text=${encodeURIComponent(latestReceiptText)}`, '_blank', 'noopener');
 });
-}
-}
-​msg.className = 'msg success-text';
-msg.textContent = 'Sale saved.';
-showLiveReceipt(items, total, paymentMethod, sale.id);
-document.getElementById('saleLines').innerHTML = '';
-addSaleLine();
-await loadProducts();
-await loadSalesAndDashboard();
-await loadStockLogs();
+
+$('copyReceiptBtn').addEventListener('click', async () => {
+  if (!latestReceiptText) return;
+  try {
+    await navigator.clipboard.writeText(latestReceiptText);
+    setMsg('receiptMessage', 'Receipt text copied.', true);
+  } catch {
+    setMsg('receiptMessage', 'Could not copy automatically.', false);
+  }
 });
-​function showLiveReceipt(items, total, paymentMethod, refId) {
-const now = new Date();
-const dateStr = now.toLocaleDateString('en-NG') + ' ' + now.toLocaleTimeString('en-NG', { hour: '2-digit', minute: '2-digit' });
-const receiptNo = refId ? II-${refId} : II-${Math.floor(100000 + Math.random() * 900000)};
-​const rowsHtml = items.map(it => <div class="r-row"> <span>${esc(it.name)} x${qty(it.qty)}</span> <span>${money(it.subtotal)}</span> </div>).join('');
-​document.getElementById('printArea').innerHTML = <div class="receipt-box"> <h4>Iya Ibeji Store</h4> <div class="r-center">Thank you for your patronage!</div> <div class="r-center">${esc(dateStr)}</div> <div class="r-center">Ref: ${esc(receiptNo)}</div> <hr> ${rowsHtml} <hr> <div class="r-row r-total"><span>TOTAL</span><span>${money(total)}</span></div> <div class="r-row"><span>Payment</span><span>${esc(String(paymentMethod || 'cash').toUpperCase())}</span></div> <hr> <div class="r-center">Goods bought in good condition<br>are not returnable.</div> </div>;
-​latestReceiptText =
-*IYA IBEJI STORE RECEIPT*\n +
-Ref: ${receiptNo}\n +
-Date: ${dateStr}\n +
-----------------\n +
-items.map(it => • ${it.name} x${it.qty} = ${money(it.subtotal)}).join('\n') +
-\n----------------\n +
-*TOTAL: ${money(total)}*\n +
-Paid via: ${String(paymentMethod || 'cash').toUpperCase()};
-​document.getElementById('liveReceiptPanel').classList.remove('hidden');
-document.getElementById('receiptMessage').textContent = '';
-}
-​document.getElementById('printReceiptBtn').addEventListener('click', () => window.print());
-​document.getElementById('whatsappReceiptBtn').addEventListener('click', () => {
-if (!latestReceiptText) return;
-window.open([https://wa.me/?text=$](https://wa.me/?text=$){encodeURIComponent(latestReceiptText)}, '_blank', 'noopener');
+
+window.__viewReceipt = async (saleId, totalAmount, paymentMethod, createdAt) => {
+  const { data: items } = await supabase
+    .from('sale_items')
+    .select('product_id, quantity_bottles, unit_price, subtotal')
+    .eq('sale_id', saleId);
+
+  const mapped = (items || []).map(it => {
+    const prod = allProducts.find(p => p.id === it.product_id);
+    return {
+      name: prod ? prod.name : `Product #${it.product_id}`,
+      quantity_bottles: it.quantity_bottles,
+      unit_price: it.unit_price,
+      subtotal: it.subtotal
+    };
+  });
+
+  showLiveReceipt({
+    saleId,
+    items: mapped.length ? mapped : [{ name: 'Sale Items', quantity_bottles: 1, unit_price: totalAmount, subtotal: totalAmount }],
+    total: totalAmount,
+    paymentMethod,
+    timestamp: createdAt
+  });
+  $('liveReceiptPanel').scrollIntoView({ behavior: 'smooth' });
+};
+
+$('saveSaleBtn').addEventListener('click', async () => {
+  const lines = saleLinesData();
+  if (!lines.length) { setMsg('saleMessage', 'Add at least one item.', false); return; }
+
+  for (const l of lines) {
+    const p = allProducts.find(x => x.id === l.product_id);
+    if (p && p.stock_bottles < l.quantity_bottles) {
+      setMsg('saleMessage', `Not enough stock for ${p.name}. Available: ${p.stock_bottles}.`, false);
+      return;
+    }
+  }
+
+  const btn = $('saveSaleBtn');
+  btn.disabled = true; btn.textContent = 'Saving...';
+  $('saleMessage').textContent = '';
+
+  const paymentMethod = $('paymentMethod').value;
+  const total = lines.reduce((s, l) => s + l.quantity_bottles * l.unit_price, 0);
+
+  const { data: sale, error: saleErr } = await supabase
+    .from('sales')
+    .insert({ recorded_by: currentUser.id, total_amount: total, payment_method: paymentMethod })
+    .select().single();
+
+  if (saleErr) {
+    btn.disabled = false; btn.textContent = 'Save Sale';
+    setMsg('saleMessage', 'Could not save sale: ' + saleErr.message, false);
+    return;
+  }
+
+  const { error: itemErr } = await supabase.from('sale_items').insert(
+    lines.map(l => ({
+      sale_id: sale.id, product_id: l.product_id,
+      quantity_bottles: l.quantity_bottles, unit_price: l.unit_price,
+      subtotal: l.quantity_bottles * l.unit_price
+    }))
+  );
+
+  btn.disabled = false; btn.textContent = 'Save Sale';
+
+  if (itemErr) {
+    await supabase.from('sales').delete().eq('id', sale.id);
+    setMsg('saleMessage', 'Sale failed: ' + itemErr.message, false);
+    return;
+  }
+
+  const receiptItems = lines.map(l => {
+    const prod = allProducts.find(x => x.id === l.product_id);
+    return {
+      name: prod ? prod.name : `Product #${l.product_id}`,
+      quantity_bottles: l.quantity_bottles,
+      unit_price: l.unit_price,
+      subtotal: l.quantity_bottles * l.unit_price
+    };
+  });
+
+  showLiveReceipt({
+    saleId: sale.id,
+    items: receiptItems,
+    total,
+    paymentMethod,
+    timestamp: sale.created_at
+  });
+
+  setMsg('saleMessage', `Sale #${sale.id} saved. Receipt ready below.`, true);
+  $('saleLines').replaceChildren();
+  addSaleLine();
+  await refreshAll();
 });
-​document.getElementById('copyReceiptBtn').addEventListener('click', async () => {
-if (!latestReceiptText) return;
-try {
-await navigator.clipboard.writeText(latestReceiptText);
-document.getElementById('receiptMessage').className = 'msg success-text';
-document.getElementById('receiptMessage').textContent = 'Receipt text copied.';
-} catch {
-document.getElementById('receiptMessage').className = 'msg error-text';
-document.getElementById('receiptMessage').textContent = 'Could not copy automatically.';
+
+async function loadTodaySales() {
+  const start = new Date(); start.setHours(0, 0, 0, 0);
+  const { data } = await supabase.from('sales')
+    .select('id, total_amount, payment_method, created_at')
+    .gte('created_at', start.toISOString())
+    .order('created_at', { ascending: false }).limit(10);
+  const sum = (data || []).reduce((s, x) => s + Number(x.total_amount || 0), 0);
+  $('todaySales').innerHTML = (data || []).length
+    ? `<p class="muted" style="margin-top:0">Today's total: <strong>${money(sum)}</strong> (${data.length} sale${data.length > 1 ? 's' : ''})</p>` +
+      data.map(s => `
+        <div class="list-item">
+          <div class="top"><strong>Sale #${s.id}</strong><span class="amt">${money(s.total_amount)}</span></div>
+          <p class="muted" style="margin:4px 0 0">${dateLabel(s.created_at)} · ${esc(s.payment_method || '')}</p>
+          <div class="btn-row">
+            <button class="btn-secondary btn-small" type="button" onclick="window.__viewReceipt(${s.id}, ${Number(s.total_amount || 0)}, '${esc(s.payment_method || 'cash')}', '${esc(s.created_at)}')">View Receipt</button>
+          </div>
+        </div>`).join('')
+    : '<p class="muted">No sales recorded today yet.</p>';
 }
+
+/* ================= PURCHASES ================= */
+$('savePurchaseBtn').addEventListener('click', async () => {
+  const productId = Number($('purchaseProduct').value);
+  const q = Number($('purchaseQty').value);
+  const cost = Number($('purchaseCost').value);
+  const note = $('purchaseNote').value.trim() || 'Stock purchase';
+
+  if (!productId || q <= 0 || cost < 0) {
+    setMsg('purchaseMessage', 'Enter a valid product, quantity and cost.', false); return;
+  }
+
+  const btn = $('savePurchaseBtn');
+  btn.disabled = true; btn.textContent = 'Saving...';
+
+  const { error } = await supabase.rpc('record_purchase', {
+    p_product_id: productId,
+    p_quantity_bottles: q,
+    p_cost_per_bottle: cost,
+    p_note: note
+  });
+
+  btn.disabled = false; btn.textContent = 'Save Purchase';
+
+  if (error) { setMsg('purchaseMessage', 'Could not save: ' + error.message, false); return; }
+
+  setMsg('purchaseMessage', 'Purchase saved. Stock increased automatically.', true);
+  $('purchaseQty').value = ''; $('purchaseCost').value = ''; $('purchaseNote').value = '';
+  await refreshAll();
 });
-​async function loadSalesAndDashboard() {
-const [{ data: sales }, { data: expenses }] = await Promise.all([
-supabase.from('sales').select('').order('created_at', { ascending: false }).limit(200),
-supabase.from('expenses').select('').order('created_at', { ascending: false }).limit(200)
-]);
-​const salesList = sales || [];
-const expList = expenses || [];
-​const totalSales = salesList.reduce((s, r) => s + Number(r.total_amount || 0), 0);
-const totalExp = expList.reduce((s, r) => s + Number(r.amount || 0), 0);
-const totalStock = allProducts.reduce((s, p) => s + Number(p.stock_bottles || 0), 0);
-​document.getElementById('salesTotal').textContent = money(totalSales);
-document.getElementById('expenseTotal').textContent = money(totalExp);
-document.getElementById('productTotal').textContent = qty(allProducts.length);
-document.getElementById('stockTotal').textContent = qty(totalStock);
-​renderChart(salesList);
-​const lowStock = allProducts.filter(p => Number(p.stock_bottles || 0) <= Math.max(1, Number(p.package_size || 1)));
-document.getElementById('lowStockList').innerHTML = lowStock.length
-? lowStock.map(p => <div class="list-item"><div class="top"><strong>${esc(p.name)}</strong><span class="low-stock">${qty(p.stock_bottles || 0)} bottles</span></div></div>).join('')
-: '<p class="muted">No low stock alerts.</p>';
-​const recentHtml = salesList.slice(0, 8).map(s => <div class="list-item"> <div class="top"> <strong>Sale #${esc(s.id)} · ${esc(String(s.payment_method || '').toUpperCase())}</strong> <span class="amt">${money(s.total_amount)}</span> </div> <div class="muted">${new Date(s.created_at).toLocaleString('en-NG')}</div> </div>).join('');
-document.getElementById('recentSales').innerHTML = recentHtml || '<p class="muted">No sales yet.</p>';
-​const todayKey = new Date().toISOString().slice(0, 10);
-const todayList = salesList.filter(s => String(s.created_at || '').startsWith(todayKey));
-document.getElementById('todaySales').innerHTML = todayList.length
-? todayList.map(s => <div class="list-item"> <div class="top"> <strong>Sale #${esc(s.id)} · ${esc(String(s.payment_method || '').toUpperCase())}</strong> <span class="amt">${money(s.total_amount)}</span> </div> <div class="muted">${new Date(s.created_at).toLocaleTimeString('en-NG')}</div> </div>).join('')
-: '<p class="muted">No sales recorded today.</p>';
+
+async function loadPurchases() {
+  const { data } = await supabase.from('purchases')
+    .select('id, product_id, quantity_bottles, cost_per_bottle, created_at')
+    .order('created_at', { ascending: false }).limit(10);
+  $('purchaseList').innerHTML = (data || []).length
+    ? data.map(p => {
+        const prod = allProducts.find(x => x.id === p.product_id);
+        return `<div class="list-item"><div class="top"><strong>${esc(prod ? prod.name : 'Product #' + p.product_id)}</strong>
+          <span class="amt">+${qty(p.quantity_bottles)} bottles</span></div>
+          <p class="muted" style="margin:4px 0 0">${dateLabel(p.created_at)} · Cost: ${money(p.cost_per_bottle)}/bottle</p></div>`;
+      }).join('')
+    : '<p class="muted">No purchases recorded yet.</p>';
 }
-​function renderChart(salesList) {
-const chart = document.getElementById('salesChart');
-const days = [];
-for (let i = 6; i >= 0; i--) {
-const d = new Date();
-d.setDate(d.getDate() - i);
-const key = d.toISOString().slice(0, 10);
-const lbl = d.toLocaleDateString('en-NG', { weekday: 'short' });
-const sum = salesList
-.filter(s => String(s.created_at || '').startsWith(key))
-.reduce((acc, r) => acc + Number(r.total_amount || 0), 0);
-days.push({ lbl, sum });
-}
-const max = Math.max(1, ...days.map(d => d.sum));
-chart.innerHTML = days.map(d => {
-const h = Math.max(3, Math.round((d.sum / max) * 90));
-const valLbl = d.sum >= 1000 ? ₦${(d.sum / 1000).toFixed(1)}k : money(d.sum);
-return <div class="col"> <span class="val">${esc(valLbl)}</span> <div class="bar" style="height:${h}px"></div> <span class="lbl">${esc(d.lbl)}</span> </div>;
-}).join('');
-}
-​/* ---------- Expenses ---------- */
-document.getElementById('expenseForm').addEventListener('submit', async (e) => {
-e.preventDefault();
-const msg = document.getElementById('expenseMessage');
-msg.textContent = '';
-const description = document.getElementById('expenseDesc').value.trim();
-const amount = Number(document.getElementById('expenseAmount').value || 0);
-const { error } = await supabase.from('expenses').insert({
-description,
-amount,
-created_by: currentUser.id
+
+/* ================= EXPENSES ================= */
+$('saveExpenseBtn').addEventListener('click', async () => {
+  const desc = $('expenseDesc').value.trim();
+  const amt = Number($('expenseAmount').value);
+  if (!desc || amt <= 0) { setMsg('expenseMessage', 'Enter a description and a valid amount.', false); return; }
+
+  const btn = $('saveExpenseBtn');
+  btn.disabled = true; btn.textContent = 'Saving...';
+  const { error } = await supabase.from('expenses')
+    .insert({ description: desc, amount: amt, recorded_by: currentUser.id });
+  btn.disabled = false; btn.textContent = 'Save Expense';
+
+  if (error) { setMsg('expenseMessage', 'Could not save: ' + error.message, false); return; }
+
+  setMsg('expenseMessage', 'Expense saved.', true);
+  $('expenseDesc').value = ''; $('expenseAmount').value = '';
+  await refreshAll();
 });
-if (error) {
-msg.className = 'msg error-text';
-msg.textContent = error.message;
-return;
+
+async function loadExpenses() {
+  const { data } = await supabase.from('expenses')
+    .select('id, description, amount, created_at, profiles(full_name)')
+    .order('created_at', { ascending: false }).limit(10);
+  $('expenseList').innerHTML = (data || []).length
+    ? data.map(x => `<div class="list-item"><div class="top"><strong>${esc(x.description)}</strong>
+        <span class="amt">${money(x.amount)}</span></div>
+        <p class="muted" style="margin:4px 0 0">${dateLabel(x.created_at)} · by ${esc(x.profiles?.full_name || '—')}</p></div>`).join('')
+    : '<p class="muted">No expenses recorded yet.</p>';
 }
-msg.className = 'msg success-text';
-msg.textContent = 'Expense saved.';
-document.getElementById('expenseForm').reset();
-await loadExpenses();
-await loadSalesAndDashboard();
-});
-​async function loadExpenses() {
-const { data } = await supabase.from('expenses').select('*').order('created_at', { ascending: false }).limit(30);
-const list = data || [];
-document.getElementById('expenseList').innerHTML = list.length
-? list.map(x => <div class="list-item"> <div class="top"><strong>${esc(x.description)}</strong><span class="amt">${money(x.amount)}</span></div> <div class="muted">${new Date(x.created_at).toLocaleString('en-NG')}</div> </div>).join('')
-: '<p class="muted">No expenses yet.</p>';
+
+/* ================= INVENTORY ================= */
+async function loadInventory() {
+  const { data: movements } = await supabase.from('stock_movements')
+    .select('id, product_id, movement_type, quantity_change, note, created_at, profiles(full_name)')
+    .order('created_at', { ascending: false }).limit(20);
+
+  $('inventoryTable').querySelector('tbody').innerHTML = allProducts.map(p => `
+    <tr>
+      <td><strong>${esc(p.name)}</strong><br><span class="muted">${p.active ? '' : 'inactive'}</span></td>
+      <td>${qty(p.crate_size)}</td>
+      <td class="${p.stock_bottles < LOW_STOCK ? 'low-stock' : ''}">${qty(p.stock_bottles)}</td>
+      <td>${(p.stock_bottles / p.crate_size).toFixed(1)}</td>
+    </tr>`).join('');
+
+  $('movementList').innerHTML = (movements || []).length
+    ? movements.map(m => {
+        const prod = allProducts.find(x => x.id === m.product_id);
+        return `<div class="list-item">
+          <div class="top"><strong>${esc(prod ? prod.name : 'Product #' + m.product_id)}</strong>
+          <span class="amt">${m.quantity_change > 0 ? '+' : ''}${qty(m.quantity_change)}</span></div>
+          <p class="muted" style="margin:4px 0 0"><span class="badge ${esc(m.movement_type)}">${esc(m.movement_type)}</span>
+          ${dateLabel(m.created_at)} · by ${esc(m.profiles?.full_name || '—')}</p>
+          ${m.note ? `<p class="muted" style="margin:4px 0 0">${esc(m.note)}</p>` : ''}
+        </div>`;
+      }).join('')
+    : '<p class="muted">No stock movements yet.</p>';
 }
-​/* ---------- Stock Adjustments ---------- */
-document.getElementById('stockForm').addEventListener('submit', async (e) => {
-e.preventDefault();
-const msg = document.getElementById('stockMessage');
-msg.textContent = '';
-​const productId = document.getElementById('stockProductSelect').value;
-const type = document.getElementById('stockType').value;
-const rawQty = Math.max(1, parseInt(document.getElementById('stockQty').value, 10) || 1);
-const note = document.getElementById('stockNote').value.trim();
-​const prod = allProducts.find(p => String(p.id) === String(productId));
-if (!prod) return;
-​const delta = type === 'purchase' ? rawQty : -rawQty;
-const nextStock = Math.max(0, Number(prod.stock_bottles || 0) + delta);
-​const { error: uErr } = await supabase.from('products').update({ stock_bottles: nextStock }).eq('id', prod.id);
-if (uErr) {
-msg.className = 'msg error-text';
-msg.textContent = uErr.message;
-return;
-}
-​await supabase.from('stock_movements').insert({
-product_id: prod.id,
-type,
-quantity: delta,
-note: note || (type === 'purchase' ? 'Restock' : 'Correction')
-});
-​msg.className = 'msg success-text';
-msg.textContent = 'Stock updated.';
-document.getElementById('stockForm').reset();
-await loadProducts();
-await loadSalesAndDashboard();
-await loadStockLogs();
-});
-​async function loadStockLogs() {
-const { data } = await supabase.from('stock_movements').select('*').order('created_at', { ascending: false }).limit(30);
-const rows = data || [];
-document.getElementById('stockLogs').innerHTML = rows.length
-? rows.map(r => {
-const prod = allProducts.find(p => String(p.id) === String(r.product_id));
-const badgeCls = r.type === 'sale' ? 'sale' : (r.type === 'purchase' ? 'purchase' : 'correction');
-return <div class="list-item"> <div class="top"> <strong>${esc(prod ? prod.name : 'Product')} <span class="badge ${badgeCls}">${esc(r.type)}</span></strong> <span class="amt">${Number(r.quantity) > 0 ? '+' : ''}${qty(r.quantity)}</span> </div> <div class="muted">${esc(r.note || '')} · ${new Date(r.created_at).toLocaleString('en-NG')}</div> </div>;
-}).join('')
-: '<p class="muted">No stock movements yet.</p>';
-}
-​/* ---------- Staff ---------- /
+
+/* ================= STAFF ================= */
 async function loadStaff() {
-const { data, error } = await supabase.from('profiles').select('').order('full_name', { ascending: true });
-const wrap = document.getElementById('staffList');
-if (error) {
-wrap.innerHTML = <p class="muted">Unable to load team members.</p>;
-return;
+  const { data } = await supabase.from('profiles')
+    .select('id, full_name, role, created_at').order('created_at');
+  $('staffList').innerHTML = (data || []).length
+    ? data.map(p => `
+      <div class="list-item">
+        <div class="top">
+          <strong>${esc(p.full_name || 'Unnamed')} ${p.id === currentUser.id ? '<span class="muted">(you)</span>' : ''}</strong>
+          <span class="badge role-${esc(p.role)}">${esc(p.role || 'none')}</span>
+        </div>
+        ${isOwner() && p.id !== currentUser.id ? `
+        <div class="btn-row">
+          <select class="role-select" data-user="${p.id}" style="max-width:150px;padding:9px">
+            <option value="staff" ${p.role === 'staff' ? 'selected' : ''}>staff</option>
+            <option value="manager" ${p.role === 'manager' ? 'selected' : ''}>manager</option>
+            <option value="owner" ${p.role === 'owner' ? 'selected' : ''}>owner</option>
+          </select>
+          <button class="btn-small" onclick="window.__setRole('${p.id}', this.previousElementSibling.value)">Update</button>
+        </div>` : ''}
+      </div>`).join('')
+    : '<p class="muted">No staff profiles found.</p>';
 }
-const rows = data || [];
-const isOwner = (currentProfile?.role || '').toLowerCase() === 'owner';
-​wrap.innerHTML = rows.length
-? rows.map(m => {
-const role = String(m.role || 'staff').toLowerCase();
-return <div class="list-item"> <div class="top"> <strong>${esc(m.full_name || m.email || 'Member')}</strong> <span class="badge role-${esc(role)}">${esc(role.toUpperCase())}</span> </div> <div class="muted">${esc(m.email || '')}</div> ${isOwner ?
-<div class="btn-row">
-<select data-role-id="${esc(m.id)}" style="max-width:180px;padding:7px 10px;font-size:13px;">
-<option value="staff" ${role === 'staff' ? 'selected' : ''}>Staff</option>
-<option value="manager" ${role === 'manager' ? 'selected' : ''}>Manager</option>
-<option value="owner" ${role === 'owner' ? 'selected' : ''}>Owner</option>
-</select>
-</div>
-: ''} </div>;
-}).join('')
-: '<p class="muted">No profiles found.</p>';
-​wrap.querySelectorAll('[data-role-id]').forEach(sel => {
-sel.addEventListener('change', async () => {
-await supabase.from('profiles').update({ role: sel.value }).eq('id', sel.dataset.roleId);
-if (sel.dataset.roleId === currentUser.id) {
-currentProfile.role = sel.value;
-headerRole.textContent = sel.value.toUpperCase();
-applyRolePermissions(sel.value);
+
+window.__setRole = async (userId, role) => {
+  const { error } = await supabase.rpc('set_user_role', { p_user_id: userId, p_role: role });
+  if (error) { alert('Could not change role: ' + error.message); return; }
+  await loadStaff();
+};
+
+/* ================= REPORTS ================= */
+let lastReport = null;
+
+function initReportDates() {
+  const t = new Date();
+  const first = new Date(t.getFullYear(), t.getMonth(), 1);
+  $('reportFrom').value = first.toISOString().slice(0, 10);
+  $('reportTo').value = t.toISOString().slice(0, 10);
 }
-await loadStaff();
+
+$('generateReportBtn').addEventListener('click', generateReport);
+$('printReportBtn').addEventListener('click', () => {
+  document.body.classList.remove('printing-receipt');
+  window.print();
 });
-});
+$('exportReportBtn').addEventListener('click', exportReportCSV);
+
+async function generateReport() {
+  const from = $('reportFrom').value, to = $('reportTo').value;
+  if (!from || !to) { setMsg('reportMessage', 'Choose both dates.', false); return; }
+
+  const fromISO = new Date(from + 'T00:00:00').toISOString();
+  const toISO = new Date(to + 'T23:59:59.999').toISOString();
+
+  setMsg('reportMessage', 'Generating report...', true);
+
+  const [sales, items, expenses, purchases] = await Promise.all([
+    supabase.from('sales').select('id, total_amount, created_at, payment_method').gte('created_at', fromISO).lte('created_at', toISO),
+    supabase.from('sale_items').select('sale_id, product_id, quantity_bottles, unit_price, subtotal'),
+    supabase.from('expenses').select('description, amount, created_at').gte('created_at', fromISO).lte('created_at', toISO),
+    supabase.from('purchases').select('product_id, quantity_bottles, cost_per_bottle, created_at').gte('created_at', fromISO).lte('created_at', toISO)
+  ]);
+
+  if (sales.error || items.error || expenses.error || purchases.error) {
+    setMsg('reportMessage', 'Report failed to load. Check your connection and try again.', false);
+    return;
+  }
+
+  const saleIds = new Set(sales.data.map(s => s.id));
+  const periodItems = items.data.filter(i => saleIds.has(i.sale_id));
+
+  const totalSales = sales.data.reduce((s, x) => s + Number(x.total_amount || 0), 0);
+  const totalExpenses = expenses.data.reduce((s, x) => s + Number(x.amount || 0), 0);
+  const totalPurchaseCost = purchases.data.reduce((s, x) => s + x.quantity_bottles * Number(x.cost_per_bottle || 0), 0);
+
+  const byProduct = {};
+  periodItems.forEach(i => {
+    if (!byProduct[i.product_id]) byProduct[i.product_id] = { bottles: 0, revenue: 0 };
+    byProduct[i.product_id].bottles += i.quantity_bottles;
+    byProduct[i.product_id].revenue += Number(i.subtotal || 0);
+  });
+  const rows = Object.entries(byProduct).map(([pid, v]) => {
+    const p = allProducts.find(x => x.id === Number(pid)) || {};
+    const cost = Number(p.cost_per_bottle || 0);
+    const profit = v.revenue - v.bottles * cost;
+    return { name: p.name || ('Product #' + pid), bottles: v.bottles, revenue: v.revenue, cost: cost, profit };
+  }).sort((a, b) => b.revenue - a.revenue);
+
+  const totalProfit = rows.reduce((s, r) => s + r.profit, 0);
+
+  lastReport = { from, to, totalSales, totalExpenses, totalPurchaseCost, totalProfit,
+    salesCount: sales.data.length, expenses: expenses.data, rows };
+
+  const net = totalSales - totalExpenses - totalPurchaseCost;
+  $('printArea').innerHTML = `
+    <div class="panel">
+      <h3>Business Report: ${from} → ${to}</h3>
+      <div class="grid" style="margin-top:10px">
+        <div class="stat"><small>Total Sales (${sales.data.length})</small><strong>${money(totalSales)}</strong></div>
+        <div class="stat"><small>Total Expenses</small><strong>${money(totalExpenses)}</strong></div>
+        <div class="stat"><small>Stock Bought (cost)</small><strong>${money(totalPurchaseCost)}</strong></div>
+        <div class="stat ${net < 0 ? 'warn' : ''}"><small>Net Position</small><strong>${money(net)}</strong></div>
+      </div>
+      <p class="muted">Gross profit on goods sold: <strong>${money(totalProfit)}</strong>
+      (selling price minus current cost price, before expenses)</p>
+    </div>
+    <div class="panel">
+      <h3>Sales by Product</h3>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Product</th><th>Bottles</th><th>Revenue</th><th>Est. Profit</th></tr></thead>
+        <tbody>${rows.map(r => `<tr>
+          <td><strong>${esc(r.name)}</strong></td>
+          <td>${qty(r.bottles)}</td>
+          <td>${money(r.revenue)}</td>
+          <td class="${r.profit < 0 ? 'low-stock' : ''}">${money(r.profit)}</td>
+        </tr>`).join('') || '<tr><td colspan="4" class="muted">No sales in this period.</td></tr>'}</tbody>
+      </table></div>
+    </div>
+    <div class="panel">
+      <h3>Expenses in Period (${expenses.data.length})</h3>
+      ${expenses.data.map(x => `<div class="list-item"><div class="top"><strong>${esc(x.description)}</strong>
+        <span class="amt">${money(x.amount)}</span></div>
+        <p class="muted" style="margin:4px 0 0">${dateLabel(x.created_at)}</p></div>`).join('') || '<p class="muted">No expenses in this period.</p>'}
+    </div>`;
+
+  setMsg('reportMessage', 'Report ready.', true);
+  $('printReportBtn').classList.remove('hidden');
+  $('exportReportBtn').classList.remove('hidden');
 }
-​/* ---------- Reports ---------- */
-document.getElementById('generateReportBtn').addEventListener('click', async () => {
-const fromVal = document.getElementById('reportFrom').value;
-const toVal = document.getElementById('reportTo').value;
-const fromIso = fromVal ? ${fromVal}T00:00:00.000Z : '1970-01-01T00:00:00.000Z';
-const toIso = toVal ? ${toVal}T23:59:59.999Z : '2999-12-31T23:59:59.999Z';
-​const [{ data: sales }, { data: expenses }] = await Promise.all([
-supabase.from('sales').select('').gte('created_at', fromIso).lte('created_at', toIso),
-supabase.from('expenses').select('').gte('created_at', fromIso).lte('created_at', toIso)
-]);
-​const sRows = sales || [];
-const eRows = expenses || [];
-const sTotal = sRows.reduce((a, b) => a + Number(b.total_amount || 0), 0);
-const eTotal = eRows.reduce((a, b) => a + Number(b.amount || 0), 0);
-const net = sTotal - eTotal;
-​latestReportRows = [
-['Type', 'Reference', 'Amount', 'Date'],
-...sRows.map(r => ['Sale', r.id, r.total_amount, r.created_at]),
-...eRows.map(r => ['Expense', r.description, -Number(r.amount || 0), r.created_at])
-];
-​document.getElementById('reportOutput').innerHTML = <div class="panel" id="printArea"> <h3>Report Summary</h3> <p class="muted">${esc(fromVal || 'Beginning')} → ${esc(toVal || 'Today')}</p> <div class="grid"> <div class="stat"><small>Sales</small><strong>${money(sTotal)}</strong></div> <div class="stat warn"><small>Expenses</small><strong>${money(eTotal)}</strong></div> </div> <p><strong>Net Balance:</strong> ${money(net)}</p> </div>;
-document.getElementById('printReportBtn').classList.remove('hidden');
-document.getElementById('exportReportBtn').classList.remove('hidden');
-});
-​document.getElementById('printReportBtn').addEventListener('click', () => window.print());
-​document.getElementById('exportReportBtn').addEventListener('click', () => {
-if (!latestReportRows.length) return;
-const csv = latestReportRows.map(r => r.map(v => "${String(v ?? '').replace(/"/g, '""')}").join(',')).join('\n');
-const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-const url = URL.createObjectURL(blob);
-const a = document.createElement('a');
-a.href = url;
-a.download = 'iya-ibeji-report.csv';
-a.click();
-URL.revokeObjectURL(url);
-});
-​/* ---------- Boot ---------- */
-async function init() {
-if (isSetupLink) {
-showSetPasswordView();
-return;
+
+function exportReportCSV() {
+  if (!lastReport) return;
+  const lines = [
+    ['Iya Ibeji Store Report', lastReport.from, 'to', lastReport.to].join(','),
+    [],
+    ['Total Sales', lastReport.totalSales],
+    ['Sales Count', lastReport.salesCount],
+    ['Total Expenses', lastReport.totalExpenses],
+    ['Stock Purchase Cost', lastReport.totalPurchaseCost],
+    ['Estimated Gross Profit', lastReport.totalProfit],
+    [],
+    ['Product', 'Bottles Sold', 'Revenue', 'Estimated Profit'],
+    ...lastReport.rows.map(r => [r.name, r.bottles, r.revenue, r.profit]),
+    [],
+    ['Expenses'],
+    ['Description', 'Amount'],
+    ...lastReport.expenses.map(e => [e.description, e.amount])
+  ];
+  const blob = new Blob([lines.map(l => l.join(',')).join('\n')], { type: 'text/csv' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `iya-ibeji-report-${lastReport.from}-to-${lastReport.to}.csv`;
+  a.click();
+  URL.revokeObjectURL(a.href);
 }
+
+/* ================= SESSION RESTORE ================= */
 const { data: { session } } = await supabase.auth.getSession();
-if (session?.user) {
-await enterApp(session.user);
-} else {
-showLoginView();
-}
-}
-​init();
+if (session?.user) await enterApp(session.user);
 </script>
 </body>
 </html>
