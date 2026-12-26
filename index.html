@@ -1225,9 +1225,7 @@ function exportReportCSV() {
   URL.revokeObjectURL(a.href);
 }
 
-/* ================= SESSION RESTORE ================= */
-const { data: { session } } = await supabase.auth.getSession();
-if (session?.user) await enterApp(session.user);
+
 </script>
 </body>
 </html>
