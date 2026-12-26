@@ -258,6 +258,20 @@ tr:last-child td { border-bottom: 0; }
   <p id="message" class="error-text"></p>
 </section>
 
+<!-- ================= SET PASSWORD (invite links) ================= -->
+<section id="setPasswordView" class="panel hidden">
+  <h2>Create Your Password</h2>
+  <p class="muted">Welcome! Choose a password you will use to sign in.</p>
+  <form id="setPasswordForm">
+    <label for="newPassword">New password</label>
+    <input id="newPassword" type="password" minlength="6" autocomplete="new-password" required>
+    <label for="confirmPassword">Confirm password</label>
+    <input id="confirmPassword" type="password" minlength="6" autocomplete="new-password" required>
+    <button class="btn-block" type="submit">Save Password</button>
+  </form>
+  <p id="setPasswordMessage" class="msg"></p>
+</section>
+
 <!-- ================= APP ================= -->
 <div id="app" class="hidden">
 
@@ -427,7 +441,7 @@ tr:last-child td { border-bottom: 0; }
     </div>
     <div class="panel" id="staffNotePanel">
       <h3>How to Add a New Staff Member</h3>
-      <p class="muted">1. In Supabase, go to Authentication → Users → <strong>Add user</strong>. Enter their email and create a password for them.<br>
+      <p class="muted">1. In Supabase, go to Authentication → Users → <strong>Invite user</strong>. Enter their email. They will get a link to create their own password.<br>
       2. Their profile is created automatically as <strong>staff</strong>.<br>
       3. Come back to this page to change their role if needed (owner only).</p>
     </div>
@@ -472,6 +486,8 @@ import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js
 const SUPABASE_URL = "https://xwbveamshbiuxpcrndtt.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_WG86NnfvHYIqeI8BlUw_TA_nvGTBgTR";
 
+// Read the invite/reset marker before the Supabase client clears the address bar
+const isSetupFlow = /type=(invite|recovery)/.test(window.location.hash);
 const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
 /* ================= STATE ================= */
@@ -1225,7 +1241,27 @@ function exportReportCSV() {
   URL.revokeObjectURL(a.href);
 }
 
+/* ================= SET PASSWORD (invite / reset links) ================= */
+$('setPasswordForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const p1 = $('newPassword').value, p2 = $('confirmPassword').value;
+  if (p1 !== p2) { setMsg('setPasswordMessage', 'Passwords do not match.', false); return; }
+  const { error } = await supabase.auth.updateUser({ password: p1 });
+  if (error) { setMsg('setPasswordMessage', 'Could not save: ' + error.message, false); return; }
+  window.history.replaceState(null, '', window.location.pathname);
+  $('setPasswordView').classList.add('hidden');
+  const { data: { session: s } } = await supabase.auth.getSession();
+  if (s?.user) await enterApp(s.user);
+});
 
+/* ================= SESSION RESTORE ================= */
+const { data: { session } } = await supabase.auth.getSession();
+if (isSetupFlow && session?.user) {
+  $('loginView').classList.add('hidden');
+  $('setPasswordView').classList.remove('hidden');
+} else if (session?.user) {
+  await enterApp(session.user);
+}
 </script>
 </body>
 </html>
