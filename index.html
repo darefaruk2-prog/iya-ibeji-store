@@ -113,6 +113,17 @@ button:disabled { opacity: 0.5; cursor: not-allowed; }
 .btn-small { padding: 8px 12px; font-size: 12px; border-radius: 8px; }
 .btn-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
 
+/* ---------- Quick search results ---------- */
+.search-results {
+  display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; max-height: 150px; overflow-y: auto;
+}
+.search-chip {
+  background: var(--primary-light); color: var(--primary-dark);
+  border: 1px solid #bfe3cf; border-radius: 999px;
+  padding: 6px 11px; font-size: 12px; font-weight: 600; cursor: pointer;
+}
+.search-chip:active { background: var(--primary); color: #fff; }
+
 /* ---------- Tables ---------- */
 .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
 table { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 480px; }
@@ -133,11 +144,12 @@ tr:last-child td { border-bottom: 0; }
   display: inline-block; font-size: 10px; font-weight: 700; letter-spacing: 0.4px;
   padding: 3px 8px; border-radius: 20px; text-transform: uppercase;
 }
-.badge.active { background: var(--primary-light); color: var(--primary-dark); }
+.badge.active, .badge.paid { background: var(--primary-light); color: var(--primary-dark); }
 .badge.inactive { background: #f1f1f1; color: #888; }
 .badge.sale { background: var(--primary-light); color: var(--primary-dark); }
 .badge.purchase { background: #e8f0fe; color: #1a4fa0; }
-.badge.correction { background: var(--warning-bg); color: var(--warning); }
+.badge.correction, .badge.partial { background: var(--warning-bg); color: var(--warning); }
+.badge.open { background: var(--danger-bg); color: var(--danger); }
 .badge.role-owner { background: #efe6fd; color: #5b2ea6; }
 .badge.role-manager { background: #e8f0fe; color: #1a4fa0; }
 .badge.role-staff { background: #f1f1f1; color: #666; }
@@ -152,17 +164,17 @@ tr:last-child td { border-bottom: 0; }
 .bottom-nav {
   position: fixed; bottom: 0; left: 0; right: 0; z-index: 60;
   background: var(--surface); border-top: 1px solid var(--border);
-  display: flex; justify-content: space-around;
+  display: flex; justify-content: space-around; overflow-x: auto;
   padding: 6px 2px calc(6px + env(safe-area-inset-bottom));
   box-shadow: 0 -4px 20px rgba(20,60,40,0.08);
 }
 .nav-item {
   background: none; border: 0; color: var(--muted);
-  font-size: 10px; font-weight: 600; cursor: pointer;
-  display: flex; flex-direction: column; align-items: center; gap: 3px;
-  padding: 5px 4px; border-radius: 10px; flex: 1; max-width: 76px;
+  font-size: 9.5px; font-weight: 600; cursor: pointer;
+  display: flex; flex-direction: column; align-items: center; gap: 2px;
+  padding: 5px 3px; border-radius: 10px; flex: 1; min-width: 56px; max-width: 84px;
 }
-.nav-item .ic { font-size: 17px; line-height: 1; }
+.nav-item .ic { font-size: 16px; line-height: 1; }
 .nav-item.active { color: var(--primary); }
 .nav-item.active .ic { transform: translateY(-1px); }
 
@@ -182,23 +194,11 @@ tr:last-child td { border-bottom: 0; }
 /* ---------- Live Thermal Receipt (58mm) ---------- */
 .receipt-box {
   font-family: 'Courier New', Courier, monospace;
-  background: #fff;
-  color: #000;
-  max-width: 280px;
-  margin: 12px auto;
-  padding: 14px;
-  border: 1px dashed #666;
-  font-size: 12px;
-  line-height: 1.45;
+  background: #fff; color: #000; max-width: 280px; margin: 12px auto;
+  padding: 14px; border: 1px dashed #666; font-size: 12px; line-height: 1.45;
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.06);
 }
-.receipt-box h4 {
-  text-align: center;
-  margin: 0 0 2px;
-  font-size: 15px;
-  text-transform: uppercase;
-  letter-spacing: 0.6px;
-}
+.receipt-box h4 { text-align: center; margin: 0 0 2px; font-size: 15px; text-transform: uppercase; letter-spacing: 0.6px; }
 .receipt-box .r-center { text-align: center; font-size: 11px; }
 .receipt-box hr { border: 0; border-top: 1px dashed #000; margin: 8px 0; }
 .receipt-box .r-row { display: flex; justify-content: space-between; gap: 6px; }
@@ -215,9 +215,7 @@ tr:last-child td { border-bottom: 0; }
   body * { visibility: hidden; }
   body.printing-receipt #receiptPrintArea,
   body.printing-receipt #receiptPrintArea * { visibility: visible; }
-  body.printing-receipt #receiptPrintArea {
-    position: absolute; left: 0; top: 0; width: 58mm; padding: 4px;
-  }
+  body.printing-receipt #receiptPrintArea { position: absolute; left: 0; top: 0; width: 58mm; padding: 4px; }
   body.printing-receipt .receipt-box { border: none; box-shadow: none; max-width: 100%; margin: 0; padding: 2px; }
   body:not(.printing-receipt) #printArea,
   body:not(.printing-receipt) #printArea * { visibility: visible; }
@@ -307,6 +305,8 @@ tr:last-child td { border-bottom: 0; }
         <input type="hidden" id="editProductId">
         <label for="productName">Product name</label>
         <input id="productName" type="text" placeholder="e.g. Sprite Plastic 50cl" required>
+        <label for="productBarcode">Barcode / SKU (optional)</label>
+        <input id="productBarcode" type="text" placeholder="Scan or type barcode">
         <label for="packageSize">Packaging (bottles per pack/crate)</label>
         <input id="packageSize" type="number" min="1" step="1" placeholder="e.g. 10 or 24" required>
         <p class="muted">Examples: 10 for a pack of 10, 24 for a crate, 12 for a dozen. Any number works.</p>
@@ -335,14 +335,28 @@ tr:last-child td { border-bottom: 0; }
     <h2 class="section-title">Record a Sale</h2>
     <div class="panel">
       <h3>New Sale</h3>
+      <label for="saleSearch">Quick Search / Scan Barcode</label>
+      <input id="saleSearch" type="text" placeholder="Type product name or scan barcode to add...">
+      <div class="search-results" id="saleSearchResults"></div>
+
       <div id="saleLines"></div>
       <button class="btn-secondary btn-small" type="button" id="addSaleLineBtn">+ Add item</button>
       <div class="total-row"><span>Total</span><strong id="saleTotal">₦0</strong></div>
+
       <label for="paymentMethod">Payment method</label>
       <select id="paymentMethod">
         <option value="cash">Cash</option>
         <option value="transfer">Transfer</option>
+        <option value="credit">Credit (Pay Later)</option>
       </select>
+
+      <div id="creditCustomerWrap" class="hidden">
+        <label for="creditCustomerSelect">Credit Customer</label>
+        <select id="creditCustomerSelect"></select>
+        <label for="creditDueDate">Due Date (optional)</label>
+        <input id="creditDueDate" type="date">
+      </div>
+
       <button class="btn-block" id="saveSaleBtn" type="button">Save Sale</button>
       <p id="saleMessage" class="msg"></p>
     </div>
@@ -359,6 +373,23 @@ tr:last-child td { border-bottom: 0; }
     <div class="panel">
       <h3>Today's Sales</h3>
       <div id="todaySales"><p class="muted">Loading...</p></div>
+    </div>
+  </section>
+
+  <section class="page" id="page-debts">
+    <h2 class="section-title">Debt / Pay Later</h2>
+    <div class="panel">
+      <h3>Add Credit Customer</h3>
+      <label for="customerName">Customer name</label>
+      <input id="customerName" type="text" placeholder="e.g. Mama Nkechi">
+      <label for="customerPhone">Phone (optional)</label>
+      <input id="customerPhone" type="tel" placeholder="e.g. 0803...">
+      <button class="btn-block" id="saveCustomerBtn" type="button">Save Customer</button>
+      <p id="customerMessage" class="msg"></p>
+    </div>
+    <div class="panel">
+      <h3>Open &amp; Partial Debts</h3>
+      <div id="debtList"><p class="muted">Loading...</p></div>
     </div>
   </section>
 
@@ -429,6 +460,14 @@ tr:last-child td { border-bottom: 0; }
     </div>
   </section>
 
+  <section class="page" id="page-logs">
+    <h2 class="section-title">Staff Activity Log</h2>
+    <div class="panel">
+      <h3>Recent Actions</h3>
+      <div id="activityLogList"><p class="muted">Loading...</p></div>
+    </div>
+  </section>
+
   <section class="page" id="page-reports">
     <h2 class="section-title">Reports</h2>
     <div class="panel">
@@ -453,10 +492,12 @@ tr:last-child td { border-bottom: 0; }
   <button class="nav-item active" data-page="dashboard"><span class="ic">▦</span>Home</button>
   <button class="nav-item" data-page="products"><span class="ic">▤</span>Products</button>
   <button class="nav-item" data-page="sales"><span class="ic">₦</span>Sales</button>
+  <button class="nav-item" data-page="debts"><span class="ic">📒</span>Debts</button>
   <button class="nav-item" data-page="purchases"><span class="ic">＋</span>Buy</button>
   <button class="nav-item" data-page="expenses"><span class="ic">−</span>Costs</button>
   <button class="nav-item" data-page="inventory"><span class="ic">▥</span>Stock</button>
   <button class="nav-item" data-page="staff"><span class="ic">☰</span>Staff</button>
+  <button class="nav-item" data-page="logs"><span class="ic">🕒</span>Logs</button>
   <button class="nav-item" data-page="reports"><span class="ic">◷</span>Reports</button>
 </nav>
 
@@ -466,7 +507,7 @@ const SUPABASE_URL = "https://xwbveamshbiuxpcrndtt.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_WG86NnfvHYIqeI8BlUw_TA_nvGTBgTR";
 const isSetupFlow = /type=(invite|recovery)/.test(window.location.hash);
 const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-let currentUser = null, currentProfile = null, allProducts = [], latestReceiptText = '', isSignupMode = false;
+let currentUser = null, currentProfile = null, allProducts = [], allCustomers = [], latestReceiptText = '', isSignupMode = false, hasBarcodeColumn = true;
 const money = v => '₦' + Number(v || 0).toLocaleString('en-NG');
 const qty = v => Number(v || 0).toLocaleString();
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -477,6 +518,19 @@ const LOW_STOCK = 12;
 const $ = id => document.getElementById(id);
 const setMsg = (id, text, ok) => { const el = $(id); el.textContent = text; el.className = 'msg ' + (ok ? 'success-text' : 'error-text'); };
 const showNotice = (id, text, ok) => setMsg(id, text, ok);
+
+async function logActivity(action, entityType, entityId = null, details = {}) {
+  try {
+    await supabase.from('activity_logs').insert({
+      actor_id: currentUser?.id || null,
+      actor_name: currentProfile?.full_name || currentUser?.email || 'Staff',
+      action,
+      entity_type: entityType,
+      entity_id: entityId,
+      details
+    });
+  } catch { /* ignore if table not yet migrated */ }
+}
 
 $('toggleSignupBtn').addEventListener('click', () => {
   isSignupMode = !isSignupMode;
@@ -514,7 +568,7 @@ $('loginForm').addEventListener('submit', async e => {
 });
 $('logoutBtn').addEventListener('click', async () => {
   await supabase.auth.signOut();
-  currentUser = null; currentProfile = null; allProducts = []; latestReceiptText = '';
+  currentUser = null; currentProfile = null; allProducts = []; allCustomers = []; latestReceiptText = '';
   $('app').classList.add('hidden'); $('appHeader').classList.add('hidden'); $('bottomNav').classList.add('hidden');
   $('loginView').classList.remove('hidden'); $('password').value = '';
 });
@@ -526,7 +580,7 @@ async function enterApp(user) {
   $('headerName').textContent = profile.full_name || 'Member';
   $('headerRole').textContent = (profile.role || '').toUpperCase();
   $('loginView').classList.add('hidden'); $('app').classList.remove('hidden'); $('appHeader').classList.remove('hidden'); $('bottomNav').classList.remove('hidden');
-  applyPermissions(); await loadProducts();
+  applyPermissions(); await loadProducts(); await loadCustomers();
   if (!$('saleLines').children.length) addSaleLine();
   await refreshAll(); go('dashboard');
 }
@@ -543,16 +597,34 @@ function go(page) {
   $('page-' + page).classList.add('active');
   document.querySelectorAll('.nav-item').forEach(b => b.classList.toggle('active', b.dataset.page === page));
   window.scrollTo({ top: 0 });
-  const loaders = { dashboard: loadDashboard, products: renderProductList, sales: () => { populateProductSelects(); renderSaleTotal(); loadTodaySales(); }, purchases: () => { populateProductSelects(); loadPurchases(); }, expenses: loadExpenses, inventory: loadInventory, staff: loadStaff, reports: initReportDates };
+  const loaders = {
+    dashboard: loadDashboard,
+    products: renderProductList,
+    sales: () => { populateProductSelects(); populateCustomerSelect(); renderSaleSearchResults(); renderSaleTotal(); loadTodaySales(); },
+    debts: async () => { await loadCustomers(); await loadDebts(); },
+    purchases: () => { populateProductSelects(); loadPurchases(); },
+    expenses: loadExpenses,
+    inventory: loadInventory,
+    staff: loadStaff,
+    logs: loadActivityLogs,
+    reports: initReportDates
+  };
   (loaders[page] || (() => {}))();
 }
 document.querySelectorAll('.nav-item').forEach(b => b.addEventListener('click', () => go(b.dataset.page)));
-async function refreshAll() { await loadProducts(); await Promise.all([loadDashboard(), loadTodaySales(), loadPurchases(), loadExpenses(), loadInventory(), loadStaff()]); }
+async function refreshAll() {
+  await loadProducts();
+  await loadCustomers();
+  await Promise.all([loadDashboard(), loadTodaySales(), loadPurchases(), loadExpenses(), loadInventory(), loadStaff(), loadDebts(), loadActivityLogs()]);
+}
 async function loadProducts() {
   try {
-    const { data, error } = await supabase.from('products').select('id, name, category, crate_size, cost_per_bottle, selling_price_per_bottle, stock_bottles, active').order('name');
-    if (error) { allProducts = []; return; }
-    allProducts = data || [];
+    let res = await supabase.from('products').select('id, name, category, barcode, crate_size, cost_per_bottle, selling_price_per_bottle, stock_bottles, active').order('name');
+    if (res.error) {
+      hasBarcodeColumn = false;
+      res = await supabase.from('products').select('id, name, category, crate_size, cost_per_bottle, selling_price_per_bottle, stock_bottles, active').order('name');
+    }
+    allProducts = res.error ? [] : (res.data || []);
   } catch {
     allProducts = [];
   }
@@ -560,26 +632,33 @@ async function loadProducts() {
 function renderProductList() {
   const box = $('productList');
   if (!allProducts.length) { box.innerHTML = '<p class="muted">No products added yet.</p>'; return; }
-  box.innerHTML = allProducts.map(p => `<div class="list-item"><div class="top"><strong>${esc(p.name)}</strong><span class="badge ${p.active ? 'active' : 'inactive'}">${p.active ? 'Active' : 'Off'}</span></div><p class="muted" style="margin:6px 0">Pack: ${qty(p.crate_size)} bottles · Cost: ${money(p.cost_per_bottle)} · Sell: ${money(p.selling_price_per_bottle)} · Stock: <span class="${p.stock_bottles < LOW_STOCK ? 'low-stock' : ''}">${qty(p.stock_bottles)} bottles</span></p>${canManage() ? `<div class="btn-row"><button class="btn-secondary btn-small" onclick="window.__editProduct(${p.id})">Edit</button><button class="btn-secondary btn-small" onclick="window.__toggleProduct(${p.id}, ${!p.active})">${p.active ? 'Deactivate' : 'Activate'}</button></div>` : ''}</div>`).join('');
+  box.innerHTML = allProducts.map(p => `<div class="list-item"><div class="top"><strong>${esc(p.name)}</strong><span class="badge ${p.active ? 'active' : 'inactive'}">${p.active ? 'Active' : 'Off'}</span></div><p class="muted" style="margin:6px 0">${p.barcode ? `Code: ${esc(p.barcode)} · ` : ''}Pack: ${qty(p.crate_size)} bottles · Cost: ${money(p.cost_per_bottle)} · Sell: ${money(p.selling_price_per_bottle)} · Stock: <span class="${p.stock_bottles < LOW_STOCK ? 'low-stock' : ''}">${qty(p.stock_bottles)} bottles</span></p>${canManage() ? `<div class="btn-row"><button class="btn-secondary btn-small" onclick="window.__editProduct(${p.id})">Edit</button><button class="btn-secondary btn-small" onclick="window.__toggleProduct(${p.id}, ${!p.active})">${p.active ? 'Deactivate' : 'Activate'}</button></div>` : ''}</div>`).join('');
 }
 $('productForm').addEventListener('submit', async e => {
   e.preventDefault();
   const msg = $('productMessage'), btn = $('productSubmitBtn'), editId = $('editProductId').value;
+  const barcodeVal = $('productBarcode').value.trim() || null;
   const rec = { name: $('productName').value.trim(), crate_size: Number($('packageSize').value), cost_per_bottle: Number($('costPrice').value), selling_price_per_bottle: Number($('sellingPrice').value) };
+  if (hasBarcodeColumn) rec.barcode = barcodeVal;
   if (!rec.name || rec.crate_size < 1) { setMsg('productMessage', 'Enter a valid name and pack size.', false); return; }
   btn.disabled = true; msg.textContent = 'Saving...'; msg.className = 'msg muted';
-  let error;
+  let error, savedId = editId ? Number(editId) : null;
   if (editId) ({ error } = await supabase.from('products').update(rec).eq('id', editId));
-  else { rec.stock_bottles = Number($('openingStock').value) || 0; rec.active = true; ({ error } = await supabase.from('products').insert([rec])); }
+  else {
+    rec.stock_bottles = Number($('openingStock').value) || 0; rec.active = true;
+    const ins = await supabase.from('products').insert([rec]).select('id').single();
+    error = ins.error; savedId = ins.data?.id || null;
+  }
   btn.disabled = false;
   if (error) { setMsg('productMessage', 'Could not save: ' + error.message, false); return; }
+  await logActivity(editId ? 'product_updated' : 'product_created', 'product', savedId, { name: rec.name, barcode: barcodeVal });
   setMsg('productMessage', editId ? 'Product updated.' : 'Product saved.', true);
   resetProductForm(); await refreshAll(); renderProductList();
 });
 window.__editProduct = id => {
   const p = allProducts.find(x => x.id === id); if (!p) return;
-  $('editProductId').value = p.id; $('productName').value = p.name; $('packageSize').value = p.crate_size;
-  $('costPrice').value = p.cost_per_bottle; $('sellingPrice').value = p.selling_price_per_bottle;
+  $('editProductId').value = p.id; $('productName').value = p.name; $('productBarcode').value = p.barcode || '';
+  $('packageSize').value = p.crate_size; $('costPrice').value = p.cost_per_bottle; $('sellingPrice').value = p.selling_price_per_bottle;
   $('openingStockWrap').style.display = 'none'; $('productFormTitle').textContent = 'Edit: ' + p.name;
   $('productSubmitBtn').textContent = 'Save Changes'; $('editCancelRow').classList.remove('hidden');
   window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -592,6 +671,7 @@ $('cancelEditBtn').addEventListener('click', resetProductForm);
 window.__toggleProduct = async (id, makeActive) => {
   const { error } = await supabase.from('products').update({ active: makeActive }).eq('id', id);
   if (error) { showNotice('productMessage', 'Could not update product: ' + error.message, false); return; }
+  await logActivity(makeActive ? 'product_activated' : 'product_deactivated', 'product', id);
   await refreshAll(); renderProductList();
 };
 async function loadDashboard() {
@@ -619,6 +699,32 @@ function populateProductSelects() {
   $('purchaseProduct').innerHTML = opts || '<option value="">No products</option>';
   document.querySelectorAll('.sale-product').forEach(sel => { const prev = sel.value; sel.innerHTML = opts; if (prev && activeProducts().some(p => String(p.id) === String(prev))) sel.value = prev; });
 }
+function renderSaleSearchResults() {
+  const q = ($('saleSearch').value || '').trim().toLowerCase();
+  const matches = activeProducts().filter(p => !q || p.name.toLowerCase().includes(q) || (p.barcode && String(p.barcode).toLowerCase().includes(q))).slice(0, 8);
+  $('saleSearchResults').innerHTML = matches.map(p => `<button type="button" class="search-chip" data-pid="${p.id}">${esc(p.name)} (${p.stock_bottles})</button>`).join('');
+}
+$('saleSearch').addEventListener('input', renderSaleSearchResults);
+$('saleSearch').addEventListener('keydown', e => {
+  if (e.key === 'Enter') {
+    const q = $('saleSearch').value.trim().toLowerCase();
+    const exact = activeProducts().find(p => (p.barcode && String(p.barcode).toLowerCase() === q) || p.name.toLowerCase() === q) || activeProducts().find(p => p.name.toLowerCase().includes(q));
+    if (exact) { e.preventDefault(); addProductToSale(exact.id); $('saleSearch').value = ''; renderSaleSearchResults(); }
+  }
+});
+$('saleSearchResults').addEventListener('click', e => {
+  const btn = e.target.closest('[data-pid]');
+  if (!btn) return;
+  addProductToSale(Number(btn.dataset.pid));
+});
+function addProductToSale(productId) {
+  const rows = [...document.querySelectorAll('.sale-line')];
+  const emptyRow = rows.find(r => !r.querySelector('.sale-product').value);
+  const target = emptyRow || (() => { addSaleLine(); return [...document.querySelectorAll('.sale-line')].at(-1); })();
+  const sel = target.querySelector('.sale-product');
+  sel.value = String(productId);
+  sel.dispatchEvent(new Event('change'));
+}
 function addSaleLine() {
   const div = document.createElement('div'); div.className = 'sale-line';
   div.innerHTML = `<div><label>Product</label><select class="sale-product"></select></div><div><label>Qty</label><input class="sale-qty" type="number" min="1" step="1" value="1"></div><div><label>Price ₦</label><input class="sale-price" type="number" min="0" step="0.01"></div><button class="rm" type="button" title="Remove">×</button>`;
@@ -631,6 +737,18 @@ function addSaleLine() {
 $('addSaleLineBtn').addEventListener('click', addSaleLine);
 function saleLinesData() { return [...document.querySelectorAll('.sale-line')].map(row => ({ product_id: Number(row.querySelector('.sale-product').value), quantity_bottles: Number(row.querySelector('.sale-qty').value), unit_price: Number(row.querySelector('.sale-price').value) })).filter(l => l.product_id && l.quantity_bottles > 0 && l.unit_price >= 0); }
 function renderSaleTotal() { $('saleTotal').textContent = money(saleLinesData().reduce((s, l) => s + l.quantity_bottles * l.unit_price, 0)); }
+
+function populateCustomerSelect() {
+  $('creditCustomerSelect').innerHTML = allCustomers.length
+    ? allCustomers.map(c => `<option value="${c.id}">${esc(c.name)}${c.phone ? ` (${esc(c.phone)})` : ''}</option>`).join('')
+    : '<option value="">No customers yet — add in Debts tab</option>';
+}
+$('paymentMethod').addEventListener('change', () => {
+  const isCredit = $('paymentMethod').value === 'credit';
+  $('creditCustomerWrap').classList.toggle('hidden', !isCredit);
+  if (isCredit) populateCustomerSelect();
+});
+
 function showLiveReceipt({ saleId, items, total, paymentMethod, timestamp }) {
   const dt = timestamp ? new Date(timestamp) : new Date();
   const dateStr = dt.toLocaleDateString('en-NG') + ' ' + dt.toLocaleTimeString('en-NG', { hour: '2-digit', minute: '2-digit' });
@@ -645,58 +763,47 @@ $('whatsappReceiptBtn').addEventListener('click', () => { if (latestReceiptText)
 $('copyReceiptBtn').addEventListener('click', async () => {
   if (!latestReceiptText) return;
   try {
-    if (navigator.clipboard?.writeText) {
-      await navigator.clipboard.writeText(latestReceiptText);
-    } else {
-      const ta = document.createElement('textarea');
-      ta.value = latestReceiptText;
-      document.body.appendChild(ta);
-      ta.select();
-      document.execCommand('copy');
-      ta.remove();
-    }
+    if (navigator.clipboard?.writeText) await navigator.clipboard.writeText(latestReceiptText);
+    else { const ta = document.createElement('textarea'); ta.value = latestReceiptText; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); }
     setMsg('receiptMessage', 'Receipt text copied.', true);
-  } catch {
-    setMsg('receiptMessage', 'Could not copy automatically.', false);
-  }
+  } catch { setMsg('receiptMessage', 'Could not copy automatically.', false); }
 });
 window.__viewReceipt = async (saleId, totalAmount, paymentMethod, createdAt) => {
   const { data: items } = await supabase.from('sale_items').select('product_id, quantity_bottles, unit_price, subtotal').eq('sale_id', saleId);
   const mapped = (items || []).map(it => {
     const prod = allProducts.find(p => p.id === it.product_id);
-    return {
-      name: prod ? prod.name : `Product #${it.product_id}`,
-      quantity_bottles: it.quantity_bottles,
-      unit_price: it.unit_price,
-      subtotal: it.subtotal ?? (Number(it.quantity_bottles) * Number(it.unit_price))
-    };
+    return { name: prod ? prod.name : `Product #${it.product_id}`, quantity_bottles: it.quantity_bottles, unit_price: it.unit_price, subtotal: it.subtotal ?? (Number(it.quantity_bottles) * Number(it.unit_price)) };
   });
   showLiveReceipt({ saleId, items: mapped.length ? mapped : [{ name: 'Sale Items', quantity_bottles: 1, unit_price: totalAmount, subtotal: totalAmount }], total: totalAmount, paymentMethod, timestamp: createdAt });
   $('liveReceiptPanel').scrollIntoView({ behavior: 'smooth' });
 };
 $('saveSaleBtn').addEventListener('click', async () => {
   const lines = saleLinesData(); if (!lines.length) { setMsg('saleMessage', 'Add at least one item.', false); return; }
+  const paymentMethod = $('paymentMethod').value;
+  const customerId = Number($('creditCustomerSelect').value);
+  if (paymentMethod === 'credit' && !customerId) { setMsg('saleMessage', 'Select a customer in the Debts tab first.', false); return; }
   const requestedByProduct = {};
-  for (const l of lines) {
-    requestedByProduct[l.product_id] = (requestedByProduct[l.product_id] || 0) + l.quantity_bottles;
-  }
+  for (const l of lines) requestedByProduct[l.product_id] = (requestedByProduct[l.product_id] || 0) + l.quantity_bottles;
   for (const [pid, needed] of Object.entries(requestedByProduct)) {
     const p = allProducts.find(x => x.id === Number(pid));
-    if (p && p.stock_bottles < needed) {
-      setMsg('saleMessage', `Not enough stock for ${p.name}. Available: ${p.stock_bottles}.`, false);
-      return;
-    }
+    if (p && p.stock_bottles < needed) { setMsg('saleMessage', `Not enough stock for ${p.name}. Available: ${p.stock_bottles}.`, false); return; }
   }
   const btn = $('saveSaleBtn'); btn.disabled = true; btn.textContent = 'Saving...'; $('saleMessage').textContent = '';
-  const paymentMethod = $('paymentMethod').value, total = lines.reduce((s, l) => s + l.quantity_bottles * l.unit_price, 0);
+  const total = lines.reduce((s, l) => s + l.quantity_bottles * l.unit_price, 0);
   const { data: sale, error: saleErr } = await supabase.from('sales').insert({ recorded_by: currentUser.id, total_amount: total, payment_method: paymentMethod }).select().single();
   if (saleErr) { btn.disabled = false; btn.textContent = 'Save Sale'; setMsg('saleMessage', 'Could not save sale: ' + saleErr.message, false); return; }
   const { error: itemErr } = await supabase.from('sale_items').insert(lines.map(l => ({ sale_id: sale.id, product_id: l.product_id, quantity_bottles: l.quantity_bottles, unit_price: l.unit_price })));
+  if (itemErr) { btn.disabled = false; btn.textContent = 'Save Sale'; await supabase.from('sales').delete().eq('id', sale.id); setMsg('saleMessage', 'Sale failed: ' + itemErr.message, false); return; }
+  if (paymentMethod === 'credit') {
+    const dueDate = $('creditDueDate').value || null;
+    const { error: credErr } = await supabase.from('credit_sales').insert({ customer_id: customerId, sale_id: sale.id, total_amount: total, due_date: dueDate });
+    if (credErr) setMsg('saleMessage', `Sale #${sale.id} saved, but credit record failed: ${credErr.message}`, false);
+  }
   btn.disabled = false; btn.textContent = 'Save Sale';
-  if (itemErr) { await supabase.from('sales').delete().eq('id', sale.id); setMsg('saleMessage', 'Sale failed: ' + itemErr.message, false); return; }
+  await logActivity('sale_created', 'sale', sale.id, { total, payment_method: paymentMethod, items: lines.length });
   showLiveReceipt({ saleId: sale.id, items: lines.map(l => { const prod = allProducts.find(x => x.id === l.product_id); return { name: prod ? prod.name : `Product #${l.product_id}`, quantity_bottles: l.quantity_bottles, unit_price: l.unit_price, subtotal: l.quantity_bottles * l.unit_price }; }), total, paymentMethod, timestamp: sale.created_at });
   setMsg('saleMessage', `Sale #${sale.id} saved. Receipt ready below.`, true);
-  $('saleLines').replaceChildren(); addSaleLine(); await refreshAll();
+  $('saleLines').replaceChildren(); addSaleLine(); $('creditDueDate').value = ''; await refreshAll();
 });
 async function loadTodaySales() {
   const start = new Date(); start.setHours(0, 0, 0, 0);
@@ -704,6 +811,46 @@ async function loadTodaySales() {
   const sum = (data || []).reduce((s, x) => s + Number(x.total_amount || 0), 0);
   $('todaySales').innerHTML = (data || []).length ? `<p class="muted" style="margin-top:0">Today's total: <strong>${money(sum)}</strong> (${data.length} sale${data.length > 1 ? 's' : ''})</p>` + data.map(s => `<div class="list-item"><div class="top"><strong>Sale #${s.id}</strong><span class="amt">${money(s.total_amount)}</span></div><p class="muted" style="margin:4px 0 0">${dateLabel(s.created_at)} · ${esc(s.payment_method || '')}</p><div class="btn-row"><button class="btn-secondary btn-small" type="button" onclick="window.__viewReceipt(${s.id}, ${Number(s.total_amount || 0)}, '${esc(s.payment_method || 'cash')}', '${esc(s.created_at)}')">View Receipt</button></div></div>`).join('') : '<p class="muted">No sales recorded today yet.</p>';
 }
+
+async function loadCustomers() {
+  try {
+    const { data, error } = await supabase.from('customers').select('id, name, phone').order('name');
+    allCustomers = error ? [] : (data || []);
+  } catch { allCustomers = []; }
+  populateCustomerSelect();
+}
+$('saveCustomerBtn').addEventListener('click', async () => {
+  const name = $('customerName').value.trim(), phone = $('customerPhone').value.trim() || null;
+  if (!name) { setMsg('customerMessage', 'Enter a customer name.', false); return; }
+  const { data, error } = await supabase.from('customers').insert({ name, phone }).select('id').single();
+  if (error) { setMsg('customerMessage', 'Could not save customer: ' + error.message, false); return; }
+  await logActivity('customer_created', 'customer', data?.id || null, { name });
+  $('customerName').value = ''; $('customerPhone').value = '';
+  setMsg('customerMessage', 'Customer saved.', true);
+  await loadCustomers(); await loadDebts();
+});
+async function loadDebts() {
+  const box = $('debtList');
+  try {
+    const { data, error } = await supabase.from('credit_sales').select('id, total_amount, amount_paid, status, due_date, created_at, customers(name, phone)').neq('status', 'paid').order('created_at', { ascending: false });
+    if (error) { box.innerHTML = `<p class="muted">Run the credit_sales SQL migration to enable debts.</p>`; return; }
+    if (!data?.length) { box.innerHTML = '<p class="muted">No open debts right now.</p>'; return; }
+    box.innerHTML = data.map(d => {
+      const balance = Math.max(0, Number(d.total_amount || 0) - Number(d.amount_paid || 0));
+      return `<div class="list-item"><div class="top"><strong>${esc(d.customers?.name || 'Customer')}</strong><span class="badge ${esc(d.status)}">${esc(d.status)}</span></div><p class="muted" style="margin:6px 0">Total: ${money(d.total_amount)} · Paid: ${money(d.amount_paid)} · <strong>Balance: ${money(balance)}</strong>${d.due_date ? ` · Due: ${esc(d.due_date)}` : ''}</p><div class="btn-row"><input type="number" min="1" max="${balance}" step="0.01" placeholder="Amount ₦" id="payAmt-${d.id}" style="max-width:140px;padding:8px 10px;font-size:13px"><select id="payMethod-${d.id}" style="max-width:120px;padding:8px 10px;font-size:13px"><option value="Cash">Cash</option><option value="Transfer">Transfer</option><option value="POS">POS</option></select><button class="btn-small" type="button" onclick="window.__payDebt(${d.id}, ${balance})">Record Payment</button></div></div>`;
+    }).join('');
+  } catch { box.innerHTML = '<p class="muted">Could not load debts.</p>'; }
+}
+window.__payDebt = async (creditSaleId, balance) => {
+  const amt = Number($(`payAmt-${creditSaleId}`).value);
+  const method = $(`payMethod-${creditSaleId}`).value;
+  if (!amt || amt <= 0) { showNotice('debtList', 'Enter a valid payment amount.', false); return; }
+  const { error } = await supabase.from('credit_payments').insert({ credit_sale_id: creditSaleId, amount: Math.min(amt, balance), payment_method: method, recorded_by: currentUser.id });
+  if (error) { showNotice('debtList', 'Payment failed: ' + error.message, false); return; }
+  await logActivity('credit_payment_recorded', 'credit', creditSaleId, { amount: amt, method });
+  await loadDebts();
+};
+
 $('savePurchaseBtn').addEventListener('click', async () => {
   const productId = Number($('purchaseProduct').value), q = Number($('purchaseQty').value), cost = Number($('purchaseCost').value), note = $('purchaseNote').value.trim() || 'Stock purchase';
   if (!productId || q <= 0 || cost < 0) { setMsg('purchaseMessage', 'Enter a valid product, quantity and cost.', false); return; }
@@ -711,6 +858,7 @@ $('savePurchaseBtn').addEventListener('click', async () => {
   const { error } = await supabase.rpc('record_purchase', { p_product_id: productId, p_quantity_bottles: q, p_cost_per_bottle: cost, p_note: note });
   btn.disabled = false; btn.textContent = 'Save Purchase';
   if (error) { setMsg('purchaseMessage', 'Could not save: ' + error.message, false); return; }
+  await logActivity('purchase_recorded', 'product', productId, { qty: q, cost, note });
   setMsg('purchaseMessage', 'Purchase saved. Stock increased automatically.', true); $('purchaseQty').value = ''; $('purchaseCost').value = ''; $('purchaseNote').value = ''; await refreshAll();
 });
 async function loadPurchases() {
@@ -721,9 +869,10 @@ $('saveExpenseBtn').addEventListener('click', async () => {
   const desc = $('expenseDesc').value.trim(), amt = Number($('expenseAmount').value);
   if (!desc || amt <= 0) { setMsg('expenseMessage', 'Enter a description and a valid amount.', false); return; }
   const btn = $('saveExpenseBtn'); btn.disabled = true; btn.textContent = 'Saving...';
-  const { error } = await supabase.from('expenses').insert({ description: desc, amount: amt, recorded_by: currentUser.id });
+  const { data, error } = await supabase.from('expenses').insert({ description: desc, amount: amt, recorded_by: currentUser.id }).select('id').single();
   btn.disabled = false; btn.textContent = 'Save Expense';
   if (error) { setMsg('expenseMessage', 'Could not save: ' + error.message, false); return; }
+  await logActivity('expense_recorded', 'expense', data?.id || null, { description: desc, amount: amt });
   setMsg('expenseMessage', 'Expense saved.', true); $('expenseDesc').value = ''; $('expenseAmount').value = ''; await refreshAll();
 });
 async function loadExpenses() {
@@ -739,7 +888,21 @@ async function loadStaff() {
   const { data } = await supabase.from('profiles').select('id, full_name, role, created_at').order('created_at');
   $('staffList').innerHTML = (data || []).length ? data.map(p => `<div class="list-item"><div class="top"><strong>${esc(p.full_name || 'Unnamed')} ${p.id === currentUser.id ? '<span class="muted">(you)</span>' : ''}</strong><span class="badge role-${esc(p.role)}">${esc(p.role || 'none')}</span></div>${isOwner() && p.id !== currentUser.id ? `<div class="btn-row"><select class="role-select" data-user="${p.id}" style="max-width:150px;padding:9px"><option value="staff" ${p.role === 'staff' ? 'selected' : ''}>staff</option><option value="manager" ${p.role === 'manager' ? 'selected' : ''}>manager</option><option value="owner" ${p.role === 'owner' ? 'selected' : ''}>owner</option></select><button class="btn-small" onclick="window.__setRole('${p.id}', this.previousElementSibling.value)">Update</button></div>` : ''}</div>`).join('') : '<p class="muted">No staff profiles found.</p>';
 }
-window.__setRole = async (userId, role) => { const { error } = await supabase.rpc('set_user_role', { p_user_id: userId, p_role: role }); if (error) { showNotice('staffList', 'Could not change role: ' + error.message, false); return; } await loadStaff(); };
+window.__setRole = async (userId, role) => {
+  const { error } = await supabase.rpc('set_user_role', { p_user_id: userId, p_role: role });
+  if (error) { showNotice('staffList', 'Could not change role: ' + error.message, false); return; }
+  await logActivity('role_updated', 'staff', null, { user_id: userId, role });
+  await loadStaff();
+};
+async function loadActivityLogs() {
+  const box = $('activityLogList');
+  try {
+    const { data, error } = await supabase.from('activity_logs').select('id, actor_name, action, entity_type, entity_id, details, created_at').order('created_at', { ascending: false }).limit(40);
+    if (error) { box.innerHTML = '<p class="muted">Run the activity_logs SQL migration to view logs.</p>'; return; }
+    box.innerHTML = (data || []).length ? data.map(l => `<div class="list-item"><div class="top"><strong>${esc(l.action)}</strong><span class="muted">${dateLabel(l.created_at)}</span></div><p class="muted" style="margin:4px 0 0">by ${esc(l.actor_name || 'Staff')} · ${esc(l.entity_type)}${l.entity_id ? ` #${l.entity_id}` : ''}</p></div>`).join('') : '<p class="muted">No activity recorded yet.</p>';
+  } catch { box.innerHTML = '<p class="muted">Could not load activity logs.</p>'; }
+}
+
 let lastReport = null;
 function initReportDates() { const t = new Date(), first = new Date(t.getFullYear(), t.getMonth(), 1); $('reportFrom').value = first.toISOString().slice(0, 10); $('reportTo').value = t.toISOString().slice(0, 10); }
 $('generateReportBtn').addEventListener('click', generateReport);
@@ -758,6 +921,9 @@ async function generateReport() {
   if (sales.error || items.error || expenses.error || purchases.error) { setMsg('reportMessage', 'Report failed to load. Check your connection and try again.', false); return; }
   const saleIds = new Set(sales.data.map(s => s.id)), periodItems = items.data.filter(i => saleIds.has(i.sale_id));
   const totalSales = sales.data.reduce((s, x) => s + Number(x.total_amount || 0), 0), totalExpenses = expenses.data.reduce((s, x) => s + Number(x.amount || 0), 0), totalPurchaseCost = purchases.data.reduce((s, x) => s + x.quantity_bottles * Number(x.cost_per_bottle || 0), 0);
+  const cashTotal = sales.data.filter(s => s.payment_method === 'cash').reduce((s, x) => s + Number(x.total_amount || 0), 0);
+  const transferTotal = sales.data.filter(s => s.payment_method === 'transfer').reduce((s, x) => s + Number(x.total_amount || 0), 0);
+  const creditTotal = sales.data.filter(s => s.payment_method === 'credit').reduce((s, x) => s + Number(x.total_amount || 0), 0);
   const byProduct = {};
   periodItems.forEach(i => {
     if (!byProduct[i.product_id]) byProduct[i.product_id] = { bottles: 0, revenue: 0 };
@@ -767,14 +933,14 @@ async function generateReport() {
   });
   const rows = Object.entries(byProduct).map(([pid, v]) => { const p = allProducts.find(x => x.id === Number(pid)) || {}; const cost = Number(p.cost_per_bottle || 0); return { name: p.name || ('Product #' + pid), bottles: v.bottles, revenue: v.revenue, cost, profit: v.revenue - v.bottles * cost }; }).sort((a, b) => b.revenue - a.revenue);
   const totalProfit = rows.reduce((s, r) => s + r.profit, 0);
-  lastReport = { from, to, totalSales, totalExpenses, totalPurchaseCost, totalProfit, salesCount: sales.data.length, expenses: expenses.data, rows };
+  lastReport = { from, to, totalSales, cashTotal, transferTotal, creditTotal, totalExpenses, totalPurchaseCost, totalProfit, salesCount: sales.data.length, expenses: expenses.data, rows };
   const net = totalSales - totalExpenses - totalPurchaseCost;
-  $('printArea').innerHTML = `<div class="panel"><h3>Business Report: ${from} → ${to}</h3><div class="grid" style="margin-top:10px"><div class="stat"><small>Total Sales (${sales.data.length})</small><strong>${money(totalSales)}</strong></div><div class="stat"><small>Total Expenses</small><strong>${money(totalExpenses)}</strong></div><div class="stat"><small>Stock Bought (cost)</small><strong>${money(totalPurchaseCost)}</strong></div><div class="stat ${net < 0 ? 'warn' : ''}"><small>Net Position</small><strong>${money(net)}</strong></div></div><p class="muted">Gross profit on goods sold: <strong>${money(totalProfit)}</strong> (selling price minus current cost price, before expenses)</p></div><div class="panel"><h3>Sales by Product</h3><div class="table-wrap"><table><thead><tr><th>Product</th><th>Bottles</th><th>Revenue</th><th>Est. Profit</th></tr></thead><tbody>${rows.map(r => `<tr><td><strong>${esc(r.name)}</strong></td><td>${qty(r.bottles)}</td><td>${money(r.revenue)}</td><td class="${r.profit < 0 ? 'low-stock' : ''}">${money(r.profit)}</td></tr>`).join('') || '<tr><td colspan="4" class="muted">No sales in this period.</td></tr>'}</tbody></table></div></div><div class="panel"><h3>Expenses in Period (${expenses.data.length})</h3>${expenses.data.map(x => `<div class="list-item"><div class="top"><strong>${esc(x.description)}</strong><span class="amt">${money(x.amount)}</span></div><p class="muted" style="margin:4px 0 0">${dateLabel(x.created_at)}</p></div>`).join('') || '<p class="muted">No expenses in this period.</p>'}</div>`;
+  $('printArea').innerHTML = `<div class="panel"><h3>Business Report: ${from} → ${to}</h3><div class="grid" style="margin-top:10px"><div class="stat"><small>Total Sales (${sales.data.length})</small><strong>${money(totalSales)}</strong></div><div class="stat"><small>Total Expenses</small><strong>${money(totalExpenses)}</strong></div><div class="stat"><small>Stock Bought (cost)</small><strong>${money(totalPurchaseCost)}</strong></div><div class="stat ${net < 0 ? 'warn' : ''}"><small>Net Position</small><strong>${money(net)}</strong></div></div><p class="muted" style="margin-top:10px">Cash: <strong>${money(cashTotal)}</strong> · Transfer: <strong>${money(transferTotal)}</strong> · Credit: <strong>${money(creditTotal)}</strong></p><p class="muted">Gross profit on goods sold: <strong>${money(totalProfit)}</strong> (selling price minus current cost price, before expenses)</p></div><div class="panel"><h3>Sales by Product</h3><div class="table-wrap"><table><thead><tr><th>Product</th><th>Bottles</th><th>Revenue</th><th>Est. Profit</th></tr></thead><tbody>${rows.map(r => `<tr><td><strong>${esc(r.name)}</strong></td><td>${qty(r.bottles)}</td><td>${money(r.revenue)}</td><td class="${r.profit < 0 ? 'low-stock' : ''}">${money(r.profit)}</td></tr>`).join('') || '<tr><td colspan="4" class="muted">No sales in this period.</td></tr>'}</tbody></table></div></div><div class="panel"><h3>Expenses in Period (${expenses.data.length})</h3>${expenses.data.map(x => `<div class="list-item"><div class="top"><strong>${esc(x.description)}</strong><span class="amt">${money(x.amount)}</span></div><p class="muted" style="margin:4px 0 0">${dateLabel(x.created_at)}</p></div>`).join('') || '<p class="muted">No expenses in this period.</p>'}</div>`;
   setMsg('reportMessage', 'Report ready.', true); $('printReportBtn').classList.remove('hidden'); $('exportReportBtn').classList.remove('hidden');
 }
 function exportReportCSV() {
   if (!lastReport) return;
-  const lines = [['Iya Ibeji Store Report', lastReport.from, 'to', lastReport.to].join(','), [], ['Total Sales', lastReport.totalSales], ['Sales Count', lastReport.salesCount], ['Total Expenses', lastReport.totalExpenses], ['Stock Purchase Cost', lastReport.totalPurchaseCost], ['Estimated Gross Profit', lastReport.totalProfit], [], ['Product', 'Bottles Sold', 'Revenue', 'Estimated Profit'], ...lastReport.rows.map(r => [r.name, r.bottles, r.revenue, r.profit]), [], ['Expenses'], ['Description', 'Amount'], ...lastReport.expenses.map(e => [e.description, e.amount])];
+  const lines = [['Iya Ibeji Store Report', lastReport.from, 'to', lastReport.to].join(','), [], ['Total Sales', lastReport.totalSales], ['Cash Sales', lastReport.cashTotal], ['Transfer Sales', lastReport.transferTotal], ['Credit Sales', lastReport.creditTotal], ['Sales Count', lastReport.salesCount], ['Total Expenses', lastReport.totalExpenses], ['Stock Purchase Cost', lastReport.totalPurchaseCost], ['Estimated Gross Profit', lastReport.totalProfit], [], ['Product', 'Bottles Sold', 'Revenue', 'Estimated Profit'], ...lastReport.rows.map(r => [r.name, r.bottles, r.revenue, r.profit]), [], ['Expenses'], ['Description', 'Amount'], ...lastReport.expenses.map(e => [e.description, e.amount])];
   const blob = new Blob([lines.map(l => l.join(',')).join('\n')], { type: 'text/csv' });
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `iya-ibeji-report-${lastReport.from}-to-${lastReport.to}.csv`; a.click(); URL.revokeObjectURL(a.href);
 }
