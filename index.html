@@ -184,6 +184,7 @@ tr:last-child td { border-bottom: 0; }
 
 /* ---------- Sale lines ---------- */
 .sale-line { display: grid; grid-template-columns: 1fr 78px 78px 36px; gap: 6px; align-items: end; margin-bottom: 8px; }
+.sale-line.active-line { outline: 2px solid rgba(8,122,80,0.25); border-radius: 10px; padding: 4px; }
 .sale-line label { margin: 0 0 3px; font-size: 11px; }
 .sale-line .rm { background: var(--danger-bg); color: var(--danger); border: 1px solid #f3c7c2; padding: 12px 0; font-size: 16px; }
 .total-row { display: flex; justify-content: space-between; align-items: center; padding: 12px 4px; border-top: 2px solid var(--border); margin-top: 10px; font-size: 17px; }
@@ -508,6 +509,7 @@ const SUPABASE_ANON_KEY = "sb_publishable_WG86NnfvHYIqeI8BlUw_TA_nvGTBgTR";
 const isSetupFlow = /type=(invite|recovery)/.test(window.location.hash);
 const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 let currentUser = null, currentProfile = null, allProducts = [], allCustomers = [], latestReceiptText = '', isSignupMode = false, hasBarcodeColumn = true;
+let activeSaleLineEl = null;
 const money = v => '₦' + Number(v || 0).toLocaleString('en-NG');
 const qty = v => Number(v || 0).toLocaleString();
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -568,7 +570,7 @@ $('loginForm').addEventListener('submit', async e => {
 });
 $('logoutBtn').addEventListener('click', async () => {
   await supabase.auth.signOut();
-  currentUser = null; currentProfile = null; allProducts = []; allCustomers = []; latestReceiptText = '';
+  currentUser = null; currentProfile = null; allProducts = []; allCustomers = []; latestReceiptText = ''; activeSaleLineEl = null;
   $('app').classList.add('hidden'); $('appHeader').classList.add('hidden'); $('bottomNav').classList.add('hidden');
   $('loginView').classList.remove('hidden'); $('password').value = '';
 });
@@ -695,9 +697,14 @@ async function loadDashboard() {
 }
 function activeProducts() { return allProducts.filter(p => p.active); }
 function populateProductSelects() {
-  const opts = activeProducts().map(p => `<option value="${p.id}">${esc(p.name)} (stock: ${p.stock_bottles})</option>`).join('');
+  const list = activeProducts();
+  const opts = list.map(p => `<option value="${String(p.id)}">${esc(p.name)} (stock: ${p.stock_bottles})</option>`).join('');
   $('purchaseProduct').innerHTML = opts || '<option value="">No products</option>';
-  document.querySelectorAll('.sale-product').forEach(sel => { const prev = sel.value; sel.innerHTML = opts; if (prev && activeProducts().some(p => String(p.id) === String(prev))) sel.value = prev; });
+  document.querySelectorAll('.sale-product').forEach(sel => {
+    const prev = sel.value;
+    sel.innerHTML = opts || '<option value="">No products</option>';
+    if (prev && list.some(p => String(p.id) === String(prev))) sel.value = String(prev);
+  });
 }
 function renderSaleSearchResults() {
   const q = ($('saleSearch').value || '').trim().toLowerCase();
@@ -717,22 +724,86 @@ $('saleSearchResults').addEventListener('click', e => {
   if (!btn) return;
   addProductToSale(Number(btn.dataset.pid));
 });
+function setActiveSaleLine(row) {
+  document.querySelectorAll('.sale-line').forEach(r => r.classList.remove('active-line'));
+  activeSaleLineEl = row || null;
+  if (activeSaleLineEl) activeSaleLineEl.classList.add('active-line');
+}
 function addProductToSale(productId) {
+  const pid = String(productId);
+  const prod = allProducts.find(p => String(p.id) === pid);
+  if (!prod) return;
+
   const rows = [...document.querySelectorAll('.sale-line')];
-  const emptyRow = rows.find(r => !r.querySelector('.sale-product').value);
-  const target = emptyRow || (() => { addSaleLine(); return [...document.querySelectorAll('.sale-line')].at(-1); })();
+  let target = activeSaleLineEl && rows.includes(activeSaleLineEl) ? activeSaleLineEl : rows[0];
+
+  // If the focused/first row already has a different product selected, append a new row
+  // unless the user explicitly clicked a chip to swap the currently active row when it's empty/unused.
+  if (!target) {
+    addSaleLine();
+    target = [...document.querySelectorAll('.sale-line')].at(-1);
+  } else {
+    const currentSel = target.querySelector('.sale-product');
+    const existingRowWithSameProd = rows.find(r => String(r.querySelector('.sale-product').value) === pid);
+    if (existingRowWithSameProd) {
+      const qtyInput = existingRowWithSameProd.querySelector('.sale-qty');
+      qtyInput.value = String((Number(qtyInput.value) || 0) + 1);
+      setActiveSaleLine(existingRowWithSameProd);
+      renderSaleTotal();
+      $('saleMessage').textContent = '';
+      return;
+    }
+    if (rows.length === 1 && target.dataset.touched !== '1') {
+      // Replace the initial default row on first barcode scan/tap
+    } else if (target.dataset.touched === '1') {
+      addSaleLine();
+      target = [...document.querySelectorAll('.sale-line')].at(-1);
+    }
+    currentSel; // keep lint quiet
+  }
+
   const sel = target.querySelector('.sale-product');
-  sel.value = String(productId);
-  sel.dispatchEvent(new Event('change'));
+  const priceInput = target.querySelector('.sale-price');
+  if (![...sel.options].some(o => String(o.value) === pid)) {
+    populateProductSelects();
+  }
+  sel.value = pid;
+  priceInput.value = Number(prod.selling_price_per_bottle || 0);
+  target.dataset.touched = '1';
+  setActiveSaleLine(target);
+  $('saleMessage').textContent = '';
+  renderSaleTotal();
 }
 function addSaleLine() {
   const div = document.createElement('div'); div.className = 'sale-line';
   div.innerHTML = `<div><label>Product</label><select class="sale-product"></select></div><div><label>Qty</label><input class="sale-qty" type="number" min="1" step="1" value="1"></div><div><label>Price ₦</label><input class="sale-price" type="number" min="0" step="0.01"></div><button class="rm" type="button" title="Remove">×</button>`;
   const sel = div.querySelector('.sale-product'), price = div.querySelector('.sale-price');
-  const upd = () => { const p = allProducts.find(x => x.id === Number(sel.value)); if (p) price.value = p.selling_price_per_bottle; renderSaleTotal(); };
-  sel.addEventListener('change', upd); div.querySelector('.sale-qty').addEventListener('input', renderSaleTotal); price.addEventListener('input', renderSaleTotal);
-  div.querySelector('.rm').addEventListener('click', () => { if (document.querySelectorAll('.sale-line').length > 1) div.remove(); renderSaleTotal(); });
-  $('saleLines').appendChild(div); populateProductSelects(); upd();
+  const upd = () => {
+    const p = allProducts.find(x => String(x.id) === String(sel.value));
+    if (p) price.value = p.selling_price_per_bottle;
+    div.dataset.touched = '1';
+    $('saleMessage').textContent = '';
+    renderSaleTotal();
+  };
+  div.addEventListener('focusin', () => setActiveSaleLine(div));
+  div.addEventListener('click', () => setActiveSaleLine(div));
+  sel.addEventListener('change', upd);
+  div.querySelector('.sale-qty').addEventListener('input', () => { div.dataset.touched = '1'; $('saleMessage').textContent = ''; renderSaleTotal(); });
+  price.addEventListener('input', () => { div.dataset.touched = '1'; renderSaleTotal(); });
+  div.querySelector('.rm').addEventListener('click', () => {
+    if (document.querySelectorAll('.sale-line').length > 1) {
+      if (activeSaleLineEl === div) activeSaleLineEl = null;
+      div.remove();
+    }
+    $('saleMessage').textContent = '';
+    renderSaleTotal();
+  });
+  $('saleLines').appendChild(div);
+  populateProductSelects();
+  const p = allProducts.find(x => String(x.id) === String(sel.value));
+  if (p) price.value = p.selling_price_per_bottle;
+  setActiveSaleLine(div);
+  renderSaleTotal();
 }
 $('addSaleLineBtn').addEventListener('click', addSaleLine);
 function saleLinesData() { return [...document.querySelectorAll('.sale-line')].map(row => ({ product_id: Number(row.querySelector('.sale-product').value), quantity_bottles: Number(row.querySelector('.sale-qty').value), unit_price: Number(row.querySelector('.sale-price').value) })).filter(l => l.product_id && l.quantity_bottles > 0 && l.unit_price >= 0); }
@@ -803,7 +874,7 @@ $('saveSaleBtn').addEventListener('click', async () => {
   await logActivity('sale_created', 'sale', sale.id, { total, payment_method: paymentMethod, items: lines.length });
   showLiveReceipt({ saleId: sale.id, items: lines.map(l => { const prod = allProducts.find(x => x.id === l.product_id); return { name: prod ? prod.name : `Product #${l.product_id}`, quantity_bottles: l.quantity_bottles, unit_price: l.unit_price, subtotal: l.quantity_bottles * l.unit_price }; }), total, paymentMethod, timestamp: sale.created_at });
   setMsg('saleMessage', `Sale #${sale.id} saved. Receipt ready below.`, true);
-  $('saleLines').replaceChildren(); addSaleLine(); $('creditDueDate').value = ''; await refreshAll();
+  $('saleLines').replaceChildren(); activeSaleLineEl = null; addSaleLine(); $('creditDueDate').value = ''; await refreshAll();
 });
 async function loadTodaySales() {
   const start = new Date(); start.setHours(0, 0, 0, 0);
