@@ -231,7 +231,7 @@ tr:last-child td { border-bottom: 0; }
   <div class="row">
     <div>
       <h1>Iya Ibeji Store</h1>
-      <p class="sub" id="headerSub">Store Management System</p>
+      <p class="sub">Store Management System</p>
     </div>
     <div class="header-user">
       <strong id="headerName">—</strong>
@@ -258,7 +258,6 @@ tr:last-child td { border-bottom: 0; }
   </form>
   <div class="btn-row">
     <button class="btn-secondary btn-small" id="toggleSignupBtn" type="button">Create Account</button>
-    <button class="btn-secondary btn-small" id="demoPreviewBtn" type="button">Offline Demo Preview</button>
   </div>
   <p id="message" class="error-text"></p>
 </section>
@@ -510,64 +509,9 @@ const SUPABASE_URL = "https://xwbveamshbiuxpcrndtt.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_WG86NnfvHYIqeI8BlUw_TA_nvGTBgTR";
 const isSetupFlow = /type=(invite|recovery)/.test(window.location.hash);
 
-let supabase = null;
-let offlineDemoMode = false;
+const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 let currentUser = null, currentProfile = null, allProducts = [], allCustomers = [], latestReceiptText = '', isSignupMode = false, hasBarcodeColumn = true;
 let activeSaleLineEl = null;
-
-const demoStore = {
-  nextSaleId: 105,
-  nextCustomerId: 10,
-  nextProductId: 10,
-  nextPurchaseId: 10,
-  nextExpenseId: 10,
-  nextMovementId: 10,
-  nextLogId: 10,
-  profiles: [
-    { id: 'demo-owner', full_name: 'Timileyin Farinde', role: 'owner', created_at: new Date(Date.now() - 86400000 * 14).toISOString() },
-    { id: 'demo-mgr', full_name: 'Tunde Adeyemi', role: 'manager', created_at: new Date(Date.now() - 86400000 * 7).toISOString() },
-    { id: 'demo-staff', full_name: 'Chioma Okafor', role: 'staff', created_at: new Date(Date.now() - 86400000 * 3).toISOString() }
-  ],
-  products: [
-    { id: 1, name: 'Fine whiskey', category: 'Spirits', barcode: '6156000000011', crate_size: 12, cost_per_bottle: 400, selling_price_per_bottle: 500, stock_bottles: 0, active: true },
-    { id: 2, name: 'Mr v', category: 'Drinks', barcode: '6156000264042', crate_size: 12, cost_per_bottle: 450, selling_price_per_bottle: 600, stock_bottles: 12, active: true },
-    { id: 3, name: 'Coca-Cola 50cl', category: 'Soft Drinks', barcode: '5449000000996', crate_size: 12, cost_per_bottle: 280, selling_price_per_bottle: 350, stock_bottles: 48, active: true },
-    { id: 4, name: 'Maltina Can', category: 'Malt', barcode: '6154000012345', crate_size: 24, cost_per_bottle: 420, selling_price_per_bottle: 550, stock_bottles: 8, active: true }
-  ],
-  customers: [
-    { id: 1, name: 'Mama Nkechi', phone: '08031234567' },
-    { id: 2, name: 'Baba Tunde', phone: '08099887766' }
-  ],
-  sales: [
-    { id: 101, total_amount: 4200, payment_method: 'cash', created_at: new Date().toISOString(), recorded_by: 'demo-owner' },
-    { id: 102, total_amount: 2400, payment_method: 'transfer', created_at: new Date(Date.now() - 86400000).toISOString(), recorded_by: 'demo-mgr' }
-  ],
-  sale_items: [
-    { id: 1, sale_id: 101, product_id: 3, quantity_bottles: 12, unit_price: 350, subtotal: 4200 },
-    { id: 2, sale_id: 102, product_id: 2, quantity_bottles: 4, unit_price: 600, subtotal: 2400 }
-  ],
-  credit_sales: [
-    { id: 1, customer_id: 1, sale_id: 103, total_amount: 3600, amount_paid: 1000, status: 'partial', due_date: null, created_at: new Date(Date.now() - 86400000 * 2).toISOString() }
-  ],
-  purchases: [
-    { id: 1, product_id: 2, quantity_bottles: 24, cost_per_bottle: 450, created_at: new Date(Date.now() - 86400000 * 2).toISOString() }
-  ],
-  expenses: [
-    { id: 1, description: 'Generator fuel', amount: 4500, created_at: new Date().toISOString(), actor_name: 'Timileyin Farinde' }
-  ],
-  stock_movements: [
-    { id: 1, product_id: 2, movement_type: 'purchase', quantity_change: 24, note: 'Depot restock', created_at: new Date(Date.now() - 86400000 * 2).toISOString(), actor_name: 'Timileyin Farinde' }
-  ],
-  activity_logs: [
-    { id: 1, actor_name: 'Timileyin Farinde', action: 'sale_created', entity_type: 'sale', entity_id: 101, details: {}, created_at: new Date().toISOString() }
-  ]
-};
-
-try {
-  supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-} catch {
-  offlineDemoMode = true;
-}
 
 const money = v => '₦' + Number(v || 0).toLocaleString('en-NG');
 const qty = v => Number(v || 0).toLocaleString();
@@ -580,27 +524,8 @@ const $ = id => document.getElementById(id);
 const setMsg = (id, text, ok) => { const el = $(id); el.textContent = text; el.className = 'msg ' + (ok ? 'success-text' : 'error-text'); };
 const showNotice = (id, text, ok) => setMsg(id, text, ok);
 
-function updateHeaderModeBadge() {
-  $('headerSub').textContent = offlineDemoMode
-    ? 'Store Management System · Offline Demo Preview'
-    : 'Store Management System';
-}
-
 async function logActivity(action, entityType, entityId = null, details = {}) {
   const actorName = currentProfile?.full_name || currentUser?.email || 'Staff';
-  if (offlineDemoMode) {
-    demoStore.activity_logs.unshift({
-      id: demoStore.nextLogId++,
-      actor_id: currentUser?.id || 'demo-owner',
-      actor_name: actorName,
-      action,
-      entity_type: entityType,
-      entity_id: entityId,
-      details,
-      created_at: new Date().toISOString()
-    });
-    return;
-  }
   try {
     await supabase.from('activity_logs').insert({
       actor_id: currentUser?.id || null,
@@ -625,26 +550,12 @@ $('toggleSignupBtn').addEventListener('click', () => {
   $('message').className = 'error-text'; $('message').textContent = '';
 });
 
-function enterDemoPreview(email = 'owner@iyaibejistore.ng', fullName = 'Timileyin Farinde') {
-  offlineDemoMode = true;
-  const user = { id: 'demo-owner', email };
-  const profile = { full_name: fullName, role: 'owner' };
-  enterApp(user, profile);
-}
-
-$('demoPreviewBtn').addEventListener('click', () => enterDemoPreview());
-
 $('loginForm').addEventListener('submit', async e => {
   e.preventDefault();
   const btn = $('loginButton'), email = $('email').value.trim(), password = $('password').value, fullName = $('fullName').value.trim();
   btn.disabled = true; btn.textContent = isSignupMode ? 'Creating...' : 'Signing in...';
   $('message').className = 'error-text'; $('message').textContent = '';
   try {
-    if (!supabase) {
-      btn.disabled = false; btn.textContent = isSignupMode ? 'Create Account' : 'Sign In';
-      enterDemoPreview(email, fullName || 'Timileyin Farinde');
-      return;
-    }
     if (isSignupMode) {
       const { data, error } = await supabase.auth.signUp({ email, password, options: { data: { full_name: fullName } } });
       btn.disabled = false; btn.textContent = 'Create Account';
@@ -655,62 +566,30 @@ $('loginForm').addEventListener('submit', async e => {
     }
     const { data, error } = await supabase.auth.signInWithPassword({ email, password });
     btn.disabled = false; btn.textContent = 'Sign In';
-    if (error) {
-      const msg = String(error.message || '');
-      if (/fetch|network|failed/i.test(msg)) {
-        enterDemoPreview(email, 'Timileyin Farinde');
-        return;
-      }
-      $('message').textContent = 'Login failed: ' + error.message;
-      return;
-    }
+    if (error) { $('message').textContent = 'Login failed: ' + error.message; return; }
     if (data.user) await enterApp(data.user);
   } catch (err) {
     btn.disabled = false; btn.textContent = isSignupMode ? 'Create Account' : 'Sign In';
-    const msg = String(err?.message || err);
-    if (/fetch|network|failed/i.test(msg)) {
-      enterDemoPreview(email, fullName || 'Timileyin Farinde');
-      return;
-    }
-    $('message').textContent = 'Authentication error: ' + msg;
+    $('message').textContent = 'Authentication error: ' + (err?.message || err);
   }
 });
 
 $('logoutBtn').addEventListener('click', async () => {
-  if (!offlineDemoMode && supabase) {
-    try { await supabase.auth.signOut(); } catch { /* ignore */ }
-  }
-  offlineDemoMode = false;
+  await supabase.auth.signOut();
   currentUser = null; currentProfile = null; allProducts = []; allCustomers = []; latestReceiptText = ''; activeSaleLineEl = null;
   $('app').classList.add('hidden'); $('appHeader').classList.add('hidden'); $('bottomNav').classList.add('hidden');
   $('loginView').classList.remove('hidden'); $('password').value = '';
 });
 
-async function enterApp(user, presetProfile = null) {
+async function enterApp(user) {
   currentUser = user;
-  let profile = presetProfile;
-  if (!profile) {
-    try {
-      const { data, error } = await supabase.from('profiles').select('full_name, role').eq('id', user.id).maybeSingle();
-      if (error || !data) {
-        if (/fetch|network|failed/i.test(String(error?.message || ''))) {
-          offlineDemoMode = true;
-          profile = { full_name: 'Timileyin Farinde', role: 'owner' };
-        } else {
-          $('message').textContent = 'Your profile could not be loaded. Ask the administrator to check your account.';
-          await supabase.auth.signOut();
-          return;
-        }
-      } else {
-        profile = data;
-      }
-    } catch {
-      offlineDemoMode = true;
-      profile = { full_name: 'Timileyin Farinde', role: 'owner' };
-    }
+  const { data: profile, error } = await supabase.from('profiles').select('full_name, role').eq('id', user.id).maybeSingle();
+  if (error || !profile) {
+    $('message').textContent = 'Your profile could not be loaded. Ask the administrator to check your account.';
+    await supabase.auth.signOut();
+    return;
   }
   currentProfile = profile;
-  updateHeaderModeBadge();
   $('headerName').textContent = profile.full_name || 'Member';
   $('headerRole').textContent = (profile.role || '').toUpperCase();
   $('loginView').classList.add('hidden'); $('app').classList.remove('hidden'); $('appHeader').classList.remove('hidden'); $('bottomNav').classList.remove('hidden');
@@ -759,28 +638,12 @@ async function refreshAll() {
 }
 
 async function loadProducts() {
-  if (offlineDemoMode) {
-    allProducts = demoStore.products.map(p => ({ ...p }));
-    return;
+  let res = await supabase.from('products').select('id, name, category, barcode, crate_size, cost_per_bottle, selling_price_per_bottle, stock_bottles, active').order('name');
+  if (res.error) {
+    hasBarcodeColumn = false;
+    res = await supabase.from('products').select('id, name, category, crate_size, cost_per_bottle, selling_price_per_bottle, stock_bottles, active').order('name');
   }
-  try {
-    let res = await supabase.from('products').select('id, name, category, barcode, crate_size, cost_per_bottle, selling_price_per_bottle, stock_bottles, active').order('name');
-    if (res.error) {
-      hasBarcodeColumn = false;
-      res = await supabase.from('products').select('id, name, category, crate_size, cost_per_bottle, selling_price_per_bottle, stock_bottles, active').order('name');
-    }
-    if (res.error && /fetch|network|failed/i.test(String(res.error.message || ''))) {
-      offlineDemoMode = true;
-      updateHeaderModeBadge();
-      allProducts = demoStore.products.map(p => ({ ...p }));
-      return;
-    }
-    allProducts = res.error ? [] : (res.data || []);
-  } catch {
-    offlineDemoMode = true;
-    updateHeaderModeBadge();
-    allProducts = demoStore.products.map(p => ({ ...p }));
-  }
+  allProducts = res.error ? [] : (res.data || []);
 }
 
 function renderProductList() {
@@ -799,21 +662,11 @@ $('productForm').addEventListener('submit', async e => {
   btn.disabled = true; msg.textContent = 'Saving...'; msg.className = 'msg muted';
   let error = null, savedId = editId ? Number(editId) : null;
 
-  if (offlineDemoMode) {
-    if (editId) {
-      const target = demoStore.products.find(x => String(x.id) === String(editId));
-      if (target) Object.assign(target, rec);
-    } else {
-      savedId = demoStore.nextProductId++;
-      demoStore.products.unshift({ id: savedId, category: 'General', barcode: barcodeVal, stock_bottles: Number($('openingStock').value) || 0, active: true, ...rec });
-    }
-  } else {
-    if (editId) ({ error } = await supabase.from('products').update(rec).eq('id', editId));
-    else {
-      rec.stock_bottles = Number($('openingStock').value) || 0; rec.active = true;
-      const ins = await supabase.from('products').insert([rec]).select('id').single();
-      error = ins.error; savedId = ins.data?.id || null;
-    }
+  if (editId) ({ error } = await supabase.from('products').update(rec).eq('id', editId));
+  else {
+    rec.stock_bottles = Number($('openingStock').value) || 0; rec.active = true;
+    const ins = await supabase.from('products').insert([rec]).select('id').single();
+    error = ins.error; savedId = ins.data?.id || null;
   }
   btn.disabled = false;
   if (error) { setMsg('productMessage', 'Could not save: ' + error.message, false); return; }
@@ -837,37 +690,21 @@ function resetProductForm() {
 $('cancelEditBtn').addEventListener('click', resetProductForm);
 
 window.__toggleProduct = async (id, makeActive) => {
-  if (offlineDemoMode) {
-    const p = demoStore.products.find(x => String(x.id) === String(id));
-    if (p) p.active = makeActive;
-  } else {
-    const { error } = await supabase.from('products').update({ active: makeActive }).eq('id', id);
-    if (error) { showNotice('productMessage', 'Could not update product: ' + error.message, false); return; }
-  }
+  const { error } = await supabase.from('products').update({ active: makeActive }).eq('id', id);
+  if (error) { showNotice('productMessage', 'Could not update product: ' + error.message, false); return; }
   await logActivity(makeActive ? 'product_activated' : 'product_deactivated', 'product', id);
   await refreshAll(); renderProductList();
 };
 
 async function loadDashboard() {
   const today = new Date(); today.setHours(0, 0, 0, 0);
-  let salesData = [], expensesData = [], productsData = [], recentData = [];
-  if (offlineDemoMode) {
-    salesData = demoStore.sales;
-    expensesData = demoStore.expenses;
-    productsData = demoStore.products;
-    recentData = [...demoStore.sales].sort((a, b) => new Date(b.created_at) - new Date(a.created_at)).slice(0, 6);
-  } else {
-    const [sales, expenses, products, recent] = await Promise.all([
-      supabase.from('sales').select('total_amount, created_at'),
-      supabase.from('expenses').select('amount'),
-      supabase.from('products').select('stock_bottles, active'),
-      supabase.from('sales').select('id, total_amount, payment_method, created_at').order('created_at', { ascending: false }).limit(6)
-    ]);
-    salesData = sales.data || [];
-    expensesData = expenses.data || [];
-    productsData = products.data || [];
-    recentData = recent.data || [];
-  }
+  const [sales, expenses, products, recent] = await Promise.all([
+    supabase.from('sales').select('total_amount, created_at'),
+    supabase.from('expenses').select('amount'),
+    supabase.from('products').select('stock_bottles, active'),
+    supabase.from('sales').select('id, total_amount, payment_method, created_at').order('created_at', { ascending: false }).limit(6)
+  ]);
+  const salesData = sales.data || [], expensesData = expenses.data || [], productsData = products.data || [], recentData = recent.data || [];
   if (productsData.length) { $('productTotal').textContent = productsData.length; $('stockTotal').textContent = qty(productsData.reduce((s, p) => s + Number(p.stock_bottles || 0), 0)); }
   $('salesTotal').textContent = money(salesData.reduce((s, i) => s + Number(i.total_amount || 0), 0));
   $('expenseTotal').textContent = money(expensesData.reduce((s, i) => s + Number(i.amount || 0), 0));
@@ -897,7 +734,19 @@ function renderSaleSearchResults() {
   const matches = activeProducts().filter(p => !q || p.name.toLowerCase().includes(q) || (p.barcode && String(p.barcode).toLowerCase().includes(q))).slice(0, 8);
   $('saleSearchResults').innerHTML = matches.map(p => `<button type="button" class="search-chip" data-pid="${p.id}">${esc(p.name)} (${p.stock_bottles})</button>`).join('');
 }
-$('saleSearch').addEventListener('input', renderSaleSearchResults);
+$('saleSearch').addEventListener('input', () => {
+  const q = $('saleSearch').value.trim().toLowerCase();
+  if (q.length >= 6) {
+    const exactBarcode = activeProducts().find(p => p.barcode && String(p.barcode).toLowerCase() === q);
+    if (exactBarcode) {
+      addProductToSale(exactBarcode.id);
+      $('saleSearch').value = '';
+      renderSaleSearchResults();
+      return;
+    }
+  }
+  renderSaleSearchResults();
+});
 $('saleSearch').addEventListener('keydown', e => {
   if (e.key === 'Enter') {
     const q = $('saleSearch').value.trim().toLowerCase();
@@ -925,7 +774,6 @@ function addProductToSale(productId) {
   populateProductSelects();
   const rows = [...document.querySelectorAll('.sale-line')];
 
-  // 1. If the product is already in a line, increment qty
   const existing = rows.find(r => String(r.querySelector('.sale-product')?.value) === pid);
   if (existing && existing.dataset.touched === '1') {
     const qtyInput = existing.querySelector('.sale-qty');
@@ -937,7 +785,6 @@ function addProductToSale(productId) {
     return;
   }
 
-  // 2. Otherwise use the active/first untouched row, or append a new row
   let target = (activeSaleLineEl && rows.includes(activeSaleLineEl)) ? activeSaleLineEl : rows[0];
   if (!target || (rows.length > 1 && target.dataset.touched === '1')) {
     addSaleLine();
@@ -1027,13 +874,8 @@ $('copyReceiptBtn').addEventListener('click', async () => {
   } catch { setMsg('receiptMessage', 'Could not copy automatically.', false); }
 });
 window.__viewReceipt = async (saleId, totalAmount, paymentMethod, createdAt) => {
-  let items = [];
-  if (offlineDemoMode) {
-    items = demoStore.sale_items.filter(it => String(it.sale_id) === String(saleId));
-  } else {
-    const { data } = await supabase.from('sale_items').select('product_id, quantity_bottles, unit_price, subtotal').eq('sale_id', saleId);
-    items = data || [];
-  }
+  const { data } = await supabase.from('sale_items').select('product_id, quantity_bottles, unit_price, subtotal').eq('sale_id', saleId);
+  const items = data || [];
   const mapped = items.map(it => {
     const prod = allProducts.find(p => String(p.id) === String(it.product_id));
     return { name: prod ? prod.name : `Product #${it.product_id}`, quantity_bottles: it.quantity_bottles, unit_price: it.unit_price, subtotal: it.subtotal ?? (Number(it.quantity_bottles) * Number(it.unit_price)) };
@@ -1055,31 +897,15 @@ $('saveSaleBtn').addEventListener('click', async () => {
   }
   const btn = $('saveSaleBtn'); btn.disabled = true; btn.textContent = 'Saving...'; $('saleMessage').textContent = '';
   const total = lines.reduce((s, l) => s + l.quantity_bottles * l.unit_price, 0);
-  let sale = null;
 
-  if (offlineDemoMode) {
-    sale = { id: demoStore.nextSaleId++, recorded_by: currentUser.id, total_amount: total, payment_method: paymentMethod, created_at: new Date().toISOString() };
-    demoStore.sales.unshift(sale);
-    lines.forEach(l => {
-      demoStore.sale_items.push({ id: Date.now() + Math.random(), sale_id: sale.id, product_id: l.product_id, quantity_bottles: l.quantity_bottles, unit_price: l.unit_price, subtotal: l.quantity_bottles * l.unit_price });
-      const prod = demoStore.products.find(p => String(p.id) === String(l.product_id));
-      if (prod) prod.stock_bottles = Math.max(0, prod.stock_bottles - l.quantity_bottles);
-      demoStore.stock_movements.unshift({ id: demoStore.nextMovementId++, product_id: l.product_id, movement_type: 'sale', quantity_change: -l.quantity_bottles, note: `Sale #${sale.id}`, created_at: sale.created_at, actor_name: currentProfile?.full_name || 'Staff' });
-    });
-    if (paymentMethod === 'credit') {
-      demoStore.credit_sales.unshift({ id: Date.now(), customer_id: customerId, sale_id: sale.id, total_amount: total, amount_paid: 0, status: 'open', due_date: $('creditDueDate').value || null, created_at: sale.created_at });
-    }
-  } else {
-    const { data: sData, error: saleErr } = await supabase.from('sales').insert({ recorded_by: currentUser.id, total_amount: total, payment_method: paymentMethod }).select().single();
-    if (saleErr) { btn.disabled = false; btn.textContent = 'Save Sale'; setMsg('saleMessage', 'Could not save sale: ' + saleErr.message, false); return; }
-    sale = sData;
-    const { error: itemErr } = await supabase.from('sale_items').insert(lines.map(l => ({ sale_id: sale.id, product_id: l.product_id, quantity_bottles: l.quantity_bottles, unit_price: l.unit_price })));
-    if (itemErr) { btn.disabled = false; btn.textContent = 'Save Sale'; await supabase.from('sales').delete().eq('id', sale.id); setMsg('saleMessage', 'Sale failed: ' + itemErr.message, false); return; }
-    if (paymentMethod === 'credit') {
-      const dueDate = $('creditDueDate').value || null;
-      const { error: credErr } = await supabase.from('credit_sales').insert({ customer_id: customerId, sale_id: sale.id, total_amount: total, due_date: dueDate });
-      if (credErr) setMsg('saleMessage', `Sale #${sale.id} saved, but credit record failed: ${credErr.message}`, false);
-    }
+  const { data: sale, error: saleErr } = await supabase.from('sales').insert({ recorded_by: currentUser.id, total_amount: total, payment_method: paymentMethod }).select().single();
+  if (saleErr) { btn.disabled = false; btn.textContent = 'Save Sale'; setMsg('saleMessage', 'Could not save sale: ' + saleErr.message, false); return; }
+  const { error: itemErr } = await supabase.from('sale_items').insert(lines.map(l => ({ sale_id: sale.id, product_id: l.product_id, quantity_bottles: l.quantity_bottles, unit_price: l.unit_price })));
+  if (itemErr) { btn.disabled = false; btn.textContent = 'Save Sale'; await supabase.from('sales').delete().eq('id', sale.id); setMsg('saleMessage', 'Sale failed: ' + itemErr.message, false); return; }
+  if (paymentMethod === 'credit') {
+    const dueDate = $('creditDueDate').value || null;
+    const { error: credErr } = await supabase.from('credit_sales').insert({ customer_id: customerId, sale_id: sale.id, total_amount: total, due_date: dueDate });
+    if (credErr) setMsg('saleMessage', `Sale #${sale.id} saved, but credit record failed: ${credErr.message}`, false);
   }
 
   btn.disabled = false; btn.textContent = 'Save Sale';
@@ -1091,43 +917,24 @@ $('saveSaleBtn').addEventListener('click', async () => {
 
 async function loadTodaySales() {
   const start = new Date(); start.setHours(0, 0, 0, 0);
-  let data = [];
-  if (offlineDemoMode) {
-    data = demoStore.sales.filter(s => new Date(s.created_at) >= start);
-  } else {
-    const res = await supabase.from('sales').select('id, total_amount, payment_method, created_at').gte('created_at', start.toISOString()).order('created_at', { ascending: false }).limit(10);
-    data = res.data || [];
-  }
-  const sum = data.reduce((s, x) => s + Number(x.total_amount || 0), 0);
-  $('todaySales').innerHTML = data.length ? `<p class="muted" style="margin-top:0">Today's total: <strong>${money(sum)}</strong> (${data.length} sale${data.length > 1 ? 's' : ''})</p>` + data.map(s => `<div class="list-item"><div class="top"><strong>Sale #${s.id}</strong><span class="amt">${money(s.total_amount)}</span></div><p class="muted" style="margin:4px 0 0">${dateLabel(s.created_at)} · ${esc(s.payment_method || '')}</p><div class="btn-row"><button class="btn-secondary btn-small" type="button" onclick="window.__viewReceipt(${s.id}, ${Number(s.total_amount || 0)}, '${esc(s.payment_method || 'cash')}', '${esc(s.created_at)}')">View Receipt</button></div></div>`).join('') : '<p class="muted">No sales recorded today yet.</p>';
+  const { data } = await supabase.from('sales').select('id, total_amount, payment_method, created_at').gte('created_at', start.toISOString()).order('created_at', { ascending: false }).limit(10);
+  const rows = data || [];
+  const sum = rows.reduce((s, x) => s + Number(x.total_amount || 0), 0);
+  $('todaySales').innerHTML = rows.length ? `<p class="muted" style="margin-top:0">Today's total: <strong>${money(sum)}</strong> (${rows.length} sale${rows.length > 1 ? 's' : ''})</p>` + rows.map(s => `<div class="list-item"><div class="top"><strong>Sale #${s.id}</strong><span class="amt">${money(s.total_amount)}</span></div><p class="muted" style="margin:4px 0 0">${dateLabel(s.created_at)} · ${esc(s.payment_method || '')}</p><div class="btn-row"><button class="btn-secondary btn-small" type="button" onclick="window.__viewReceipt(${s.id}, ${Number(s.total_amount || 0)}, '${esc(s.payment_method || 'cash')}', '${esc(s.created_at)}')">View Receipt</button></div></div>`).join('') : '<p class="muted">No sales recorded today yet.</p>';
 }
 
 async function loadCustomers() {
-  if (offlineDemoMode) {
-    allCustomers = demoStore.customers.map(c => ({ ...c }));
-    populateCustomerSelect();
-    return;
-  }
-  try {
-    const { data, error } = await supabase.from('customers').select('id, name, phone').order('name');
-    allCustomers = error ? [] : (data || []);
-  } catch { allCustomers = []; }
+  const { data, error } = await supabase.from('customers').select('id, name, phone').order('name');
+  allCustomers = error ? [] : (data || []);
   populateCustomerSelect();
 }
 
 $('saveCustomerBtn').addEventListener('click', async () => {
   const name = $('customerName').value.trim(), phone = $('customerPhone').value.trim() || null;
   if (!name) { setMsg('customerMessage', 'Enter a customer name.', false); return; }
-  let savedId = null;
-  if (offlineDemoMode) {
-    savedId = demoStore.nextCustomerId++;
-    demoStore.customers.push({ id: savedId, name, phone });
-  } else {
-    const { data, error } = await supabase.from('customers').insert({ name, phone }).select('id').single();
-    if (error) { setMsg('customerMessage', 'Could not save customer: ' + error.message, false); return; }
-    savedId = data?.id || null;
-  }
-  await logActivity('customer_created', 'customer', savedId, { name });
+  const { data, error } = await supabase.from('customers').insert({ name, phone }).select('id').single();
+  if (error) { setMsg('customerMessage', 'Could not save customer: ' + error.message, false); return; }
+  await logActivity('customer_created', 'customer', data?.id || null, { name });
   $('customerName').value = ''; $('customerPhone').value = '';
   setMsg('customerMessage', 'Customer saved.', true);
   await loadCustomers(); await loadDebts();
@@ -1136,17 +943,9 @@ $('saveCustomerBtn').addEventListener('click', async () => {
 async function loadDebts() {
   const box = $('debtList');
   try {
-    let rows = [];
-    if (offlineDemoMode) {
-      rows = demoStore.credit_sales.filter(d => d.status !== 'paid').map(d => ({
-        ...d,
-        customers: demoStore.customers.find(c => String(c.id) === String(d.customer_id)) || { name: 'Customer' }
-      }));
-    } else {
-      const { data, error } = await supabase.from('credit_sales').select('id, total_amount, amount_paid, status, due_date, created_at, customers(name, phone)').neq('status', 'paid').order('created_at', { ascending: false });
-      if (error) { box.innerHTML = `<p class="muted">Run the credit_sales SQL migration to enable debts.</p>`; return; }
-      rows = data || [];
-    }
+    const { data, error } = await supabase.from('credit_sales').select('id, total_amount, amount_paid, status, due_date, created_at, customers(name, phone)').neq('status', 'paid').order('created_at', { ascending: false });
+    if (error) { box.innerHTML = `<p class="muted">Run the credit_sales SQL migration to enable debts.</p>`; return; }
+    const rows = data || [];
     if (!rows.length) { box.innerHTML = '<p class="muted">No open debts right now.</p>'; return; }
     box.innerHTML = rows.map(d => {
       const balance = Math.max(0, Number(d.total_amount || 0) - Number(d.amount_paid || 0));
@@ -1160,16 +959,8 @@ window.__payDebt = async (creditSaleId, balance) => {
   const method = $(`payMethod-${creditSaleId}`).value;
   if (!amt || amt <= 0) { showNotice('debtList', 'Enter a valid payment amount.', false); return; }
   const applied = Math.min(amt, balance);
-  if (offlineDemoMode) {
-    const rec = demoStore.credit_sales.find(d => String(d.id) === String(creditSaleId));
-    if (rec) {
-      rec.amount_paid = Number(rec.amount_paid || 0) + applied;
-      rec.status = rec.amount_paid >= rec.total_amount ? 'paid' : 'partial';
-    }
-  } else {
-    const { error } = await supabase.from('credit_payments').insert({ credit_sale_id: creditSaleId, amount: applied, payment_method: method, recorded_by: currentUser.id });
-    if (error) { showNotice('debtList', 'Payment failed: ' + error.message, false); return; }
-  }
+  const { error } = await supabase.from('credit_payments').insert({ credit_sale_id: creditSaleId, amount: applied, payment_method: method, recorded_by: currentUser.id });
+  if (error) { showNotice('debtList', 'Payment failed: ' + error.message, false); return; }
   await logActivity('credit_payment_recorded', 'credit', creditSaleId, { amount: applied, method });
   await loadDebts();
 };
@@ -1178,89 +969,52 @@ $('savePurchaseBtn').addEventListener('click', async () => {
   const productId = Number($('purchaseProduct').value), q = Number($('purchaseQty').value), cost = Number($('purchaseCost').value), note = $('purchaseNote').value.trim() || 'Stock purchase';
   if (!productId || q <= 0 || cost < 0) { setMsg('purchaseMessage', 'Enter a valid product, quantity and cost.', false); return; }
   const btn = $('savePurchaseBtn'); btn.disabled = true; btn.textContent = 'Saving...';
-  if (offlineDemoMode) {
-    const prod = demoStore.products.find(p => String(p.id) === String(productId));
-    if (prod) { prod.stock_bottles += q; prod.cost_per_bottle = cost; }
-    demoStore.purchases.unshift({ id: demoStore.nextPurchaseId++, product_id: productId, quantity_bottles: q, cost_per_bottle: cost, created_at: new Date().toISOString() });
-    demoStore.stock_movements.unshift({ id: demoStore.nextMovementId++, product_id: productId, movement_type: 'purchase', quantity_change: q, note, created_at: new Date().toISOString(), actor_name: currentProfile?.full_name || 'Staff' });
-  } else {
-    const { error } = await supabase.rpc('record_purchase', { p_product_id: productId, p_quantity_bottles: q, p_cost_per_bottle: cost, p_note: note });
-    btn.disabled = false; btn.textContent = 'Save Purchase';
-    if (error) { setMsg('purchaseMessage', 'Could not save: ' + error.message, false); return; }
-  }
+  const { error } = await supabase.rpc('record_purchase', { p_product_id: productId, p_quantity_bottles: q, p_cost_per_bottle: cost, p_note: note });
   btn.disabled = false; btn.textContent = 'Save Purchase';
+  if (error) { setMsg('purchaseMessage', 'Could not save: ' + error.message, false); return; }
   await logActivity('purchase_recorded', 'product', productId, { qty: q, cost, note });
   setMsg('purchaseMessage', 'Purchase saved. Stock increased automatically.', true); $('purchaseQty').value = ''; $('purchaseCost').value = ''; $('purchaseNote').value = ''; await refreshAll();
 });
 
 async function loadPurchases() {
-  let data = [];
-  if (offlineDemoMode) data = demoStore.purchases.slice(0, 10);
-  else {
-    const res = await supabase.from('purchases').select('id, product_id, quantity_bottles, cost_per_bottle, created_at').order('created_at', { ascending: false }).limit(10);
-    data = res.data || [];
-  }
-  $('purchaseList').innerHTML = data.length ? data.map(p => { const prod = allProducts.find(x => String(x.id) === String(p.product_id)); return `<div class="list-item"><div class="top"><strong>${esc(prod ? prod.name : 'Product #' + p.product_id)}</strong><span class="amt">+${qty(p.quantity_bottles)} bottles</span></div><p class="muted" style="margin:4px 0 0">${dateLabel(p.created_at)} · Cost: ${money(p.cost_per_bottle)}/bottle</p></div>`; }).join('') : '<p class="muted">No purchases recorded yet.</p>';
+  const { data } = await supabase.from('purchases').select('id, product_id, quantity_bottles, cost_per_bottle, created_at').order('created_at', { ascending: false }).limit(10);
+  const rows = data || [];
+  $('purchaseList').innerHTML = rows.length ? rows.map(p => { const prod = allProducts.find(x => String(x.id) === String(p.product_id)); return `<div class="list-item"><div class="top"><strong>${esc(prod ? prod.name : 'Product #' + p.product_id)}</strong><span class="amt">+${qty(p.quantity_bottles)} bottles</span></div><p class="muted" style="margin:4px 0 0">${dateLabel(p.created_at)} · Cost: ${money(p.cost_per_bottle)}/bottle</p></div>`; }).join('') : '<p class="muted">No purchases recorded yet.</p>';
 }
 
 $('saveExpenseBtn').addEventListener('click', async () => {
   const desc = $('expenseDesc').value.trim(), amt = Number($('expenseAmount').value);
   if (!desc || amt <= 0) { setMsg('expenseMessage', 'Enter a description and a valid amount.', false); return; }
   const btn = $('saveExpenseBtn'); btn.disabled = true; btn.textContent = 'Saving...';
-  let savedId = null;
-  if (offlineDemoMode) {
-    savedId = demoStore.nextExpenseId++;
-    demoStore.expenses.unshift({ id: savedId, description: desc, amount: amt, created_at: new Date().toISOString(), actor_name: currentProfile?.full_name || 'Staff' });
-  } else {
-    const { data, error } = await supabase.from('expenses').insert({ description: desc, amount: amt, recorded_by: currentUser.id }).select('id').single();
-    btn.disabled = false; btn.textContent = 'Save Expense';
-    if (error) { setMsg('expenseMessage', 'Could not save: ' + error.message, false); return; }
-    savedId = data?.id || null;
-  }
+  const { data, error } = await supabase.from('expenses').insert({ description: desc, amount: amt, recorded_by: currentUser.id }).select('id').single();
   btn.disabled = false; btn.textContent = 'Save Expense';
-  await logActivity('expense_recorded', 'expense', savedId, { description: desc, amount: amt });
+  if (error) { setMsg('expenseMessage', 'Could not save: ' + error.message, false); return; }
+  await logActivity('expense_recorded', 'expense', data?.id || null, { description: desc, amount: amt });
   setMsg('expenseMessage', 'Expense saved.', true); $('expenseDesc').value = ''; $('expenseAmount').value = ''; await refreshAll();
 });
 
 async function loadExpenses() {
-  let data = [];
-  if (offlineDemoMode) data = demoStore.expenses.slice(0, 10);
-  else {
-    const res = await supabase.from('expenses').select('id, description, amount, created_at, profiles(full_name)').order('created_at', { ascending: false }).limit(10);
-    data = res.data || [];
-  }
-  $('expenseList').innerHTML = data.length ? data.map(x => `<div class="list-item"><div class="top"><strong>${esc(x.description)}</strong><span class="amt">${money(x.amount)}</span></div><p class="muted" style="margin:4px 0 0">${dateLabel(x.created_at)} · by ${esc(x.profiles?.full_name || x.actor_name || '—')}</p></div>`).join('') : '<p class="muted">No expenses recorded yet.</p>';
+  const { data } = await supabase.from('expenses').select('id, description, amount, created_at, profiles(full_name)').order('created_at', { ascending: false }).limit(10);
+  const rows = data || [];
+  $('expenseList').innerHTML = rows.length ? rows.map(x => `<div class="list-item"><div class="top"><strong>${esc(x.description)}</strong><span class="amt">${money(x.amount)}</span></div><p class="muted" style="margin:4px 0 0">${dateLabel(x.created_at)} · by ${esc(x.profiles?.full_name || '—')}</p></div>`).join('') : '<p class="muted">No expenses recorded yet.</p>';
 }
 
 async function loadInventory() {
-  let movements = [];
-  if (offlineDemoMode) movements = demoStore.stock_movements.slice(0, 20);
-  else {
-    const res = await supabase.from('stock_movements').select('id, product_id, movement_type, quantity_change, note, created_at, profiles(full_name)').order('created_at', { ascending: false }).limit(20);
-    movements = res.data || [];
-  }
+  const { data } = await supabase.from('stock_movements').select('id, product_id, movement_type, quantity_change, note, created_at, profiles(full_name)').order('created_at', { ascending: false }).limit(20);
+  const movements = data || [];
   $('inventoryTable').querySelector('tbody').innerHTML = allProducts.map(p => `<tr><td><strong>${esc(p.name)}</strong><br><span class="muted">${p.active ? '' : 'inactive'}</span></td><td>${qty(p.crate_size)}</td><td class="${p.stock_bottles < LOW_STOCK ? 'low-stock' : ''}">${qty(p.stock_bottles)}</td><td>${(p.stock_bottles / p.crate_size).toFixed(1)}</td></tr>`).join('');
-  $('movementList').innerHTML = movements.length ? movements.map(m => { const prod = allProducts.find(x => String(x.id) === String(m.product_id)); return `<div class="list-item"><div class="top"><strong>${esc(prod ? prod.name : 'Product #' + m.product_id)}</strong><span class="amt">${m.quantity_change > 0 ? '+' : ''}${qty(m.quantity_change)}</span></div><p class="muted" style="margin:4px 0 0"><span class="badge ${esc(m.movement_type)}">${esc(m.movement_type)}</span> ${dateLabel(m.created_at)} · by ${esc(m.profiles?.full_name || m.actor_name || '—')}</p>${m.note ? `<p class="muted" style="margin:4px 0 0">${esc(m.note)}</p>` : ''}</div>`; }).join('') : '<p class="muted">No stock movements yet.</p>';
+  $('movementList').innerHTML = movements.length ? movements.map(m => { const prod = allProducts.find(x => String(x.id) === String(m.product_id)); return `<div class="list-item"><div class="top"><strong>${esc(prod ? prod.name : 'Product #' + m.product_id)}</strong><span class="amt">${m.quantity_change > 0 ? '+' : ''}${qty(m.quantity_change)}</span></div><p class="muted" style="margin:4px 0 0"><span class="badge ${esc(m.movement_type)}">${esc(m.movement_type)}</span> ${dateLabel(m.created_at)} · by ${esc(m.profiles?.full_name || '—')}</p>${m.note ? `<p class="muted" style="margin:4px 0 0">${esc(m.note)}</p>` : ''}</div>`; }).join('') : '<p class="muted">No stock movements yet.</p>';
 }
 
 async function loadStaff() {
-  let data = [];
-  if (offlineDemoMode) data = demoStore.profiles;
-  else {
-    const res = await supabase.from('profiles').select('id, full_name, role, created_at').order('created_at');
-    data = res.data || [];
-  }
-  $('staffList').innerHTML = data.length ? data.map(p => `<div class="list-item"><div class="top"><strong>${esc(p.full_name || 'Unnamed')} ${p.id === currentUser.id ? '<span class="muted">(you)</span>' : ''}</strong><span class="badge role-${esc(p.role)}">${esc(p.role || 'none')}</span></div>${isOwner() && p.id !== currentUser.id ? `<div class="btn-row"><select class="role-select" data-user="${p.id}" style="max-width:150px;padding:9px"><option value="staff" ${p.role === 'staff' ? 'selected' : ''}>staff</option><option value="manager" ${p.role === 'manager' ? 'selected' : ''}>manager</option><option value="owner" ${p.role === 'owner' ? 'selected' : ''}>owner</option></select><button class="btn-small" onclick="window.__setRole('${p.id}', this.previousElementSibling.value)">Update</button></div>` : ''}</div>`).join('') : '<p class="muted">No staff profiles found.</p>';
+  const { data } = await supabase.from('profiles').select('id, full_name, role, created_at').order('created_at');
+  const rows = data || [];
+  $('staffList').innerHTML = rows.length ? rows.map(p => `<div class="list-item"><div class="top"><strong>${esc(p.full_name || 'Unnamed')} ${p.id === currentUser.id ? '<span class="muted">(you)</span>' : ''}</strong><span class="badge role-${esc(p.role)}">${esc(p.role || 'none')}</span></div>${isOwner() && p.id !== currentUser.id ? `<div class="btn-row"><select class="role-select" data-user="${p.id}" style="max-width:150px;padding:9px"><option value="staff" ${p.role === 'staff' ? 'selected' : ''}>staff</option><option value="manager" ${p.role === 'manager' ? 'selected' : ''}>manager</option><option value="owner" ${p.role === 'owner' ? 'selected' : ''}>owner</option></select><button class="btn-small" onclick="window.__setRole('${p.id}', this.previousElementSibling.value)">Update</button></div>` : ''}</div>`).join('') : '<p class="muted">No staff profiles found.</p>';
 }
 
 window.__setRole = async (userId, role) => {
-  if (offlineDemoMode) {
-    const p = demoStore.profiles.find(x => x.id === userId);
-    if (p) p.role = role;
-  } else {
-    const { error } = await supabase.rpc('set_user_role', { p_user_id: userId, p_role: role });
-    if (error) { showNotice('staffList', 'Could not change role: ' + error.message, false); return; }
-  }
+  const { error } = await supabase.rpc('set_user_role', { p_user_id: userId, p_role: role });
+  if (error) { showNotice('staffList', 'Could not change role: ' + error.message, false); return; }
   await logActivity('role_updated', 'staff', null, { user_id: userId, role });
   await loadStaff();
 };
@@ -1268,14 +1022,10 @@ window.__setRole = async (userId, role) => {
 async function loadActivityLogs() {
   const box = $('activityLogList');
   try {
-    let data = [];
-    if (offlineDemoMode) data = demoStore.activity_logs.slice(0, 40);
-    else {
-      const res = await supabase.from('activity_logs').select('id, actor_name, action, entity_type, entity_id, details, created_at').order('created_at', { ascending: false }).limit(40);
-      if (res.error) { box.innerHTML = '<p class="muted">Run the activity_logs SQL migration to view logs.</p>'; return; }
-      data = res.data || [];
-    }
-    box.innerHTML = data.length ? data.map(l => `<div class="list-item"><div class="top"><strong>${esc(l.action)}</strong><span class="muted">${dateLabel(l.created_at)}</span></div><p class="muted" style="margin:4px 0 0">by ${esc(l.actor_name || 'Staff')} · ${esc(l.entity_type)}${l.entity_id ? ` #${l.entity_id}` : ''}</p></div>`).join('') : '<p class="muted">No activity recorded yet.</p>';
+    const { data, error } = await supabase.from('activity_logs').select('id, actor_name, action, entity_type, entity_id, details, created_at').order('created_at', { ascending: false }).limit(40);
+    if (error) { box.innerHTML = '<p class="muted">Run the activity_logs SQL migration to view logs.</p>'; return; }
+    const rows = data || [];
+    box.innerHTML = rows.length ? rows.map(l => `<div class="list-item"><div class="top"><strong>${esc(l.action)}</strong><span class="muted">${dateLabel(l.created_at)}</span></div><p class="muted" style="margin:4px 0 0">by ${esc(l.actor_name || 'Staff')} · ${esc(l.entity_type)}${l.entity_id ? ` #${l.entity_id}` : ''}</p></div>`).join('') : '<p class="muted">No activity recorded yet.</p>';
   } catch { box.innerHTML = '<p class="muted">Could not load activity logs.</p>'; }
 }
 
@@ -1289,22 +1039,14 @@ async function generateReport() {
   const from = $('reportFrom').value, to = $('reportTo').value; if (!from || !to) { setMsg('reportMessage', 'Choose both dates.', false); return; }
   const fromISO = new Date(from + 'T00:00:00').toISOString(), toISO = new Date(to + 'T23:59:59.999').toISOString();
   setMsg('reportMessage', 'Generating report...', true);
-  let salesRows = [], itemRows = [], expenseRows = [], purchaseRows = [];
-  if (offlineDemoMode) {
-    salesRows = demoStore.sales.filter(s => s.created_at >= fromISO && s.created_at <= toISO);
-    itemRows = demoStore.sale_items;
-    expenseRows = demoStore.expenses.filter(e => e.created_at >= fromISO && e.created_at <= toISO);
-    purchaseRows = demoStore.purchases.filter(p => p.created_at >= fromISO && p.created_at <= toISO);
-  } else {
-    const [sales, items, expenses, purchases] = await Promise.all([
-      supabase.from('sales').select('id, total_amount, created_at, payment_method').gte('created_at', fromISO).lte('created_at', toISO),
-      supabase.from('sale_items').select('sale_id, product_id, quantity_bottles, unit_price, subtotal'),
-      supabase.from('expenses').select('description, amount, created_at').gte('created_at', fromISO).lte('created_at', toISO),
-      supabase.from('purchases').select('product_id, quantity_bottles, cost_per_bottle, created_at').gte('created_at', fromISO).lte('created_at', toISO)
-    ]);
-    if (sales.error || items.error || expenses.error || purchases.error) { setMsg('reportMessage', 'Report failed to load. Check your connection and try again.', false); return; }
-    salesRows = sales.data || []; itemRows = items.data || []; expenseRows = expenses.data || []; purchaseRows = purchases.data || [];
-  }
+  const [sales, items, expenses, purchases] = await Promise.all([
+    supabase.from('sales').select('id, total_amount, created_at, payment_method').gte('created_at', fromISO).lte('created_at', toISO),
+    supabase.from('sale_items').select('sale_id, product_id, quantity_bottles, unit_price, subtotal'),
+    supabase.from('expenses').select('description, amount, created_at').gte('created_at', fromISO).lte('created_at', toISO),
+    supabase.from('purchases').select('product_id, quantity_bottles, cost_per_bottle, created_at').gte('created_at', fromISO).lte('created_at', toISO)
+  ]);
+  if (sales.error || items.error || expenses.error || purchases.error) { setMsg('reportMessage', 'Report failed to load. Check your connection and try again.', false); return; }
+  const salesRows = sales.data || [], itemRows = items.data || [], expenseRows = expenses.data || [], purchaseRows = purchases.data || [];
   const saleIds = new Set(salesRows.map(s => s.id)), periodItems = itemRows.filter(i => saleIds.has(i.sale_id));
   const totalSales = salesRows.reduce((s, x) => s + Number(x.total_amount || 0), 0), totalExpenses = expenseRows.reduce((s, x) => s + Number(x.amount || 0), 0), totalPurchaseCost = purchaseRows.reduce((s, x) => s + x.quantity_bottles * Number(x.cost_per_bottle || 0), 0);
   const cashTotal = salesRows.filter(s => s.payment_method === 'cash').reduce((s, x) => s + Number(x.total_amount || 0), 0);
@@ -1341,20 +1083,9 @@ $('setPasswordForm').addEventListener('submit', async e => {
   const { data: { session: s } } = await supabase.auth.getSession(); if (s?.user) await enterApp(s.user);
 });
 
-try {
-  if (!supabase) {
-    enterDemoPreview();
-  } else {
-    const { data: { session } } = await supabase.auth.getSession();
-    if (isSetupFlow && session?.user) { $('loginView').classList.add('hidden'); $('setPasswordView').classList.remove('hidden'); }
-    else if (session?.user) { await enterApp(session.user); }
-    else {
-      updateHeaderModeBadge();
-    }
-  }
-} catch (err) {
-  $('message').textContent = 'Offline preview ready — tap "Offline Demo Preview" or sign in when online.';
-}
+const { data: { session } } = await supabase.auth.getSession();
+if (isSetupFlow && session?.user) { $('loginView').classList.add('hidden'); $('setPasswordView').classList.remove('hidden'); }
+else if (session?.user) { await enterApp(session.user); }
 </script>
 </body>
 </html>
